@@ -1897,6 +1897,22 @@ fn config_op_is_syncable(op: &SyncOpRecord) -> bool {
     )
 }
 
+/// Entity key of one row, in descriptor column order. Serializing this matches
+/// the `entity_key` text `_sync_row_version` is keyed by.
+pub fn row_entity_key(
+    descriptor: &SyncTableDescriptor,
+    columns: &[String],
+    row: &[Value],
+) -> Vec<Value> {
+    let payload: HashMap<&str, &Value> =
+        columns.iter().map(String::as_str).zip(row.iter()).collect();
+    descriptor
+        .key_columns
+        .iter()
+        .filter_map(|column| payload.get(*column).map(|value| (*value).clone()))
+        .collect()
+}
+
 pub fn bootstrap_set_ops(
     db: &DatabaseService,
     plan: &TablePlan,
@@ -1910,12 +1926,7 @@ pub fn bootstrap_set_ops(
     for (column, value) in columns.iter().zip(row.iter()) {
         payload.insert(column.clone(), value.clone());
     }
-    let entity_key: Vec<Value> = plan
-        .descriptor
-        .key_columns
-        .iter()
-        .filter_map(|column| payload.get(*column).cloned())
-        .collect();
+    let entity_key: Vec<Value> = row_entity_key(plan.descriptor, columns, row);
     let entity_text = serde_json::to_string(&entity_key).unwrap_or_else(|_| "[]".into());
 
     let mut counter_facts = Vec::new();
@@ -1990,6 +2001,12 @@ pub struct BootstrapState {
     /// Row count per table, aligned with `tables`, for per-table progress.
     #[serde(default)]
     pub table_rows: Vec<i64>,
+    /// Set when the push phase follows a remote merge: the remote already holds
+    /// every fact this device merged in, so rows whose recorded version was
+    /// authored elsewhere must not be republished. Counters are delta-based, so
+    /// re-uploading an adopted row would add its absolute value a second time.
+    #[serde(default)]
+    pub skip_published: bool,
 }
 
 /// Row count of one synced table, for bootstrap progress totals.
@@ -2003,6 +2020,46 @@ pub fn table_row_count(db: &DatabaseService, table: &str) -> Result<i64, Error> 
         .and_then(|row| row.first())
         .and_then(Value::as_i64)
         .unwrap_or(0))
+}
+
+/// Recorded row-version HLCs for a batch of entity keys of one table, keyed by
+/// the JSON entity text the bootstrap op builder uses (see [`row_entity_key`]).
+/// A missing key means this device has never merged or published that row.
+pub fn row_version_hlcs(
+    db: &DatabaseService,
+    table: &str,
+    entity_keys: &[String],
+) -> Result<HashMap<String, String>, Error> {
+    let mut versions = HashMap::new();
+    // Stay well under SQLite's bound-parameter limit while keeping the number
+    // of round-trips small for a full-table bootstrap.
+    for batch in entity_keys.chunks(128) {
+        let placeholders = (0..batch.len())
+            .map(|index| format!("@k{index}"))
+            .collect::<Vec<_>>()
+            .join(", ");
+        let mut args: HashMap<String, Value> = HashMap::new();
+        args.insert("@t".to_string(), Value::String(table.to_string()));
+        for (index, key) in batch.iter().enumerate() {
+            args.insert(format!("@k{index}"), Value::String(key.clone()));
+        }
+        let rows = db.execute(
+            &format!(
+                "SELECT entity_key, hlc FROM _sync_row_version
+                 WHERE table_name = @t AND entity_key IN ({placeholders})"
+            ),
+            &args,
+        )?;
+        for row in rows {
+            if let (Some(key), Some(hlc)) = (
+                row.first().and_then(Value::as_str),
+                row.get(1).and_then(Value::as_str),
+            ) {
+                versions.insert(key.to_string(), hlc.to_string());
+            }
+        }
+    }
+    Ok(versions)
 }
 
 pub fn bootstrap_state_get(db: &DatabaseService) -> Result<Option<BootstrapState>, Error> {

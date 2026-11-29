@@ -649,8 +649,9 @@ impl RemoteSyncEngine {
                     })
                     .collect::<Vec<_>>();
                 let rows_total = table_rows.iter().sum::<i64>();
+                let remote_empty = self.store.remote_is_empty().await?;
                 BootstrapState {
-                    phase: if self.store.remote_is_empty().await? {
+                    phase: if remote_empty {
                         "push".into()
                     } else {
                         "merge".into()
@@ -660,12 +661,20 @@ impl RemoteSyncEngine {
                     tables,
                     rows_total,
                     table_rows,
+                    // An empty remote must receive every local row; a remote
+                    // that already holds facts only needs the rows this device
+                    // authored itself.
+                    skip_published: !remote_empty,
                 }
             }
         };
         self.set_phase("bootstrap");
         // The in-memory progress resets on app restart while the persisted
         // bootstrap state continues — re-arm the live display every entry.
+        // Per-table counts are always known (they are the local scan totals);
+        // the global row counter only means something when every scanned row is
+        // uploaded too, which stops being true after a remote merge.
+        let known_totals = !state.skip_published;
         let table_progress = state
             .tables
             .iter()
@@ -680,7 +689,11 @@ impl RemoteSyncEngine {
         let tables_before = state.table_index;
         self.set_progress(|progress| {
             progress.running = true;
-            progress.rows_total = state.rows_total.max(progress.rows_total);
+            progress.rows_total = if known_totals {
+                state.rows_total.max(progress.rows_total)
+            } else {
+                0
+            };
             progress.tables_total = state.tables.len() as u32;
             progress.tables_done = state.table_index as u32;
             progress.phase = state.phase.clone();
@@ -692,15 +705,50 @@ impl RemoteSyncEngine {
             "merge" => {
                 // Existing fleet: adopt remote state first, then fall through
                 // to the push phase on the next cycle.
-                self.set_progress(|progress| progress.phase = "merge".into());
+                //
+                // The merge brings in rows this device never had, so the local
+                // row counts say nothing about it: drop the denominators so the
+                // panel reports pulled rows instead of a bogus ratio.
+                self.set_progress(|progress| {
+                    progress.phase = "merge".into();
+                    progress.rows_done = 0;
+                    progress.rows_total = 0;
+                    progress.current_table.clear();
+                    progress.current_table_rows_done = 0;
+                    progress.current_table_rows_total = 0;
+                    progress.tables_done = 0;
+                    progress.tables_total = state.tables.len() as u32;
+                    progress.tables = Vec::new();
+                });
                 self.merge_materialized_state().await?;
                 let latest = self.store.latest_seq().await?;
                 sync_meta_set(&self.db, META_PULL_CURSOR, &latest.to_string())?;
                 state.phase = "push".into();
                 state.table_index = 0;
                 state.last_rowid = 0;
+                // The merge just grew the local tables; re-measure so the
+                // per-table scan bars match what the push actually walks.
+                state.table_rows = state
+                    .tables
+                    .iter()
+                    .map(|table| {
+                        vrcx_0_persistence::sync::table_row_count(&self.db, table).unwrap_or(0)
+                    })
+                    .collect();
+                state.rows_total = state.table_rows.iter().sum();
+                // Everything merged above is already in the remote op log;
+                // republishing it would waste a full upload and re-add counter
+                // deltas on top of the values just adopted.
+                state.skip_published = true;
                 bootstrap_state_set(&self.db, &state)?;
-                self.set_progress(|progress| progress.phase = "push".into());
+                self.set_progress(|progress| {
+                    progress.phase = "push".into();
+                    progress.rows_done = 0;
+                    progress.rows_total = 0;
+                    progress.tables_done = 0;
+                    progress.current_table_rows_done = 0;
+                    progress.current_table_rows_total = 0;
+                });
                 return Ok(());
             }
             "push" => {
@@ -772,6 +820,33 @@ impl RemoteSyncEngine {
                 if chunk.rows.is_empty() {
                     break;
                 }
+                // After a merge the local tables already contain the whole
+                // remote dataset. A row whose recorded version was authored by
+                // another device is already in the op log, so republishing it
+                // only burns bandwidth — and for `CounterDelta` fields the
+                // absolute value would be re-added as a delta on top of the
+                // value that is already there.
+                let entity_keys = if state.skip_published {
+                    chunk
+                        .rows
+                        .iter()
+                        .map(|row| {
+                            serde_json::to_string(&vrcx_0_persistence::sync::row_entity_key(
+                                plan.descriptor,
+                                &chunk.columns,
+                                row,
+                            ))
+                            .unwrap_or_default()
+                        })
+                        .collect::<Vec<_>>()
+                } else {
+                    Vec::new()
+                };
+                let published = if state.skip_published {
+                    vrcx_0_persistence::sync::row_version_hlcs(&self.db, &table, &entity_keys)?
+                } else {
+                    Default::default()
+                };
                 let mut ops = Vec::with_capacity(chunk.rows.len());
                 for (index, row) in chunk.rows.iter().enumerate() {
                     // Bootstrap reads the table directly, so the capture
@@ -781,6 +856,16 @@ impl RemoteSyncEngine {
                     if plan.table == "configs"
                         && !vrcx_0_persistence::sync::config_row_is_syncable(&chunk.columns, row)
                     {
+                        continue;
+                    }
+                    let foreign = state.skip_published
+                        && entity_keys
+                            .get(index)
+                            .and_then(|key| published.get(key))
+                            .and_then(|hlc| SyncHlc::decode(hlc))
+                            .map(|hlc| hlc.device != self.handle.device_id())
+                            .unwrap_or(false);
+                    if foreign {
                         continue;
                     }
                     let hlc = bootstrap_row_hlc(&chunk.columns, row, &self.handle);
@@ -800,9 +885,16 @@ impl RemoteSyncEngine {
                 }
                 state.last_rowid = chunk.next_rowid;
                 let uploaded = ops.len() as u64;
+                // Skipped rows are still scanned work: keep the per-table bar
+                // moving even when there is nothing left to publish.
+                let scanned = if state.skip_published {
+                    chunk.rows.len() as u64
+                } else {
+                    uploaded
+                };
                 self.set_progress(|progress| {
                     progress.rows_done += uploaded;
-                    progress.current_table_rows_done += uploaded;
+                    progress.current_table_rows_done += scanned;
                 });
                 bootstrap_state_set(&self.db, state)?;
                 if chunk.rows.len() < BOOTSTRAP_CHUNK as usize {
@@ -838,6 +930,9 @@ impl RemoteSyncEngine {
             let Some(descriptor) = sync_table_descriptor(&table) else {
                 continue;
             };
+            self.set_progress(|progress| {
+                progress.current_table = table.clone();
+            });
             let mut offset = 0i64;
             loop {
                 let rows = self
@@ -860,6 +955,7 @@ impl RemoteSyncEngine {
                     break;
                 }
             }
+            self.set_progress(|progress| progress.tables_done += 1);
         }
         Ok(())
     }

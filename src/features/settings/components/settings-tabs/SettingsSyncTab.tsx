@@ -1089,9 +1089,14 @@ function BootstrapProgressView({
         progress.tablesTotal > 0
             ? Math.round((progress.tablesDone / progress.tablesTotal) * 100)
             : 0;
+    // A merge downloads rows this device may never have had, so the local row
+    // counts are not a denominator for it — show a plain pulled-row counter
+    // instead of a ratio that would read as "remote rows / local rows".
+    const pulling =
+        progress.phase === 'merge' || progress.phase === 'reconciling';
     const rowsTotal = progress.rowsTotal ?? 0;
     const rowsPercent =
-        rowsTotal > 0
+        !pulling && rowsTotal > 0
             ? Math.min(100, Math.round((progress.rowsDone / rowsTotal) * 100))
             : null;
     const tableRowsTotal = progress.currentTableRowsTotal ?? 0;
@@ -1142,9 +1147,14 @@ function BootstrapProgressView({
             )}
             <p className="text-muted-foreground text-xs">
                 {rowsPercent === null
-                    ? t('view.settings.sync.progress.rows', {
-                          count: progress.rowsDone
-                      })
+                    ? t(
+                          pulling
+                              ? 'view.settings.sync.progress.rows_pulled'
+                              : 'view.settings.sync.progress.rows',
+                          {
+                              count: progress.rowsDone
+                          }
+                      )
                     : t('view.settings.sync.progress.rows_of', {
                           done: progress.rowsDone,
                           total: rowsTotal,

@@ -3448,8 +3448,8 @@
                     "idle": "Idle",
                     "running": "Syncing",
                     "bootstrap": "Initial sync",
-                    "push": "Uploading history",
-                    "merge": "Merging remote data",
+                    "push": "Uploading local history",
+                    "merge": "Downloading and merging remote data",
                     "reconciling": "Reconciling",
                     "error": "Error",
                     "disabled": "Disabled",
@@ -3457,6 +3457,7 @@
                 },
                 "progress": {
                     "rows": "{count} rows uploaded",
+                    "rows_pulled": "{count} rows downloaded",
                     "rows_of": "Total {done} / {total} rows ({percent}%)",
                     "tables_of": "Tables {percent}%",
                     "table_rows_of": "{done} / {total} rows ({percent}%)",

@@ -3437,8 +3437,8 @@
                     "idle": "閒置",
                     "running": "同步中",
                     "bootstrap": "首次同步",
-                    "push": "上傳歷史資料",
-                    "merge": "合併遠端資料",
+                    "push": "上傳本機歷史資料",
+                    "merge": "拉取並合併遠端資料",
                     "reconciling": "對帳中",
                     "error": "錯誤",
                     "disabled": "已停用",
@@ -3446,6 +3446,7 @@
                 },
                 "progress": {
                     "rows": "已上傳 {count} 行",
+                    "rows_pulled": "已拉取 {count} 行",
                     "rows_of": "總計 {done} / {total} 行（{percent}%）",
                     "tables_of": "資料表 {percent}%",
                     "table_rows_of": "{done} / {total} 行（{percent}%）",
