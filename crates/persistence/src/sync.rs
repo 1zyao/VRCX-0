@@ -718,7 +718,7 @@ pub fn refresh_capture(db: &DatabaseService, handle: &SyncCaptureHandle) -> Resu
             continue;
         }
         if sync_table_descriptor(&table).is_none() {
-            let _ = derive_and_register_sync_table(db, &table, &prefixes)?;
+            derive_and_register_sync_table(db, &table, &prefixes)?;
         }
         let registered = register_sync_table(db, &table, &handle.inner.device)?;
         if let Some(registered) = registered {
@@ -1607,13 +1607,12 @@ fn apply_set(
             if let Some(row) = rows.first() {
                 let mut merged = payload.clone();
                 for (column, value) in columns.iter().zip(row.iter()) {
-                    if let Some(semantic_field) = descriptor
+                    if descriptor
                         .field_semantics
                         .iter()
-                        .find(|(field, _)| *field == column.as_str())
+                        .any(|(field, _)| *field == column.as_str())
                     {
                         merged.insert(column.clone(), value.clone());
-                        let _ = semantic_field;
                     }
                 }
                 set_row_version(tx, table, entity_text, &op.hlc, Some(&merged))?;

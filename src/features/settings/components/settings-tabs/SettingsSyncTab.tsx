@@ -327,9 +327,6 @@ export function SettingsSyncTab() {
         t(`view.settings.sync.status.health_${normaliseReason(reason)}`);
 
     const canTest = host.trim().length > 0 && database.trim().length > 0;
-    // Offline devices linger in the presence table until they age out of the
-    // database; hiding them keeps the list to peers that can actually sync.
-
     // The list shows every known device, online first: a machine that is simply
     // switched off still explains why it is not the writer. Stale rows linger in
     // the presence table, so ordering keeps them at the bottom.
