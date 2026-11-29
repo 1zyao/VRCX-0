@@ -25,7 +25,7 @@ Windows · macOS · Linux
 
 A desktop companion for VRChat: see where your friends are, keep a history of the people you've met and the worlds you've visited, manage your favorites, and more.
 
-VRCX-0 is a ground-up rewrite of VRCX by one of its former maintainers. Rebuilt in Rust, it's faster and lighter, and years of history stay smooth.
+VRCX-0 is a ground-up rewrite of [VRCX](https://github.com/vrcx-team/VRCX) by one of its former maintainers. Rebuilt in Rust, it's faster and lighter, and years of history stay smooth.
 
 ## Highlights
 
@@ -129,6 +129,16 @@ you.
 - Questions and chat: [Discord](https://discord.gg/fehKP3SVPN)
 - Bug reports and feature requests: [GitHub Issues](https://github.com/Map1en/VRCX-0/issues)
 - Dev blog: [blog.vrcx-0.dev](https://blog.vrcx-0.dev/en/)
+
+## How it's built
+
+- A Rust workspace of about 30 crates owns all business logic, the VRChat protocol, storage and background work; the React 19 interface only renders
+- One runtime powers the desktop app, headless mode, the MCP server and the AI assistant
+- IPC between Rust and the interface is fully typed, with TypeScript bindings generated from Rust
+- Layer boundaries are enforced by architecture tests in CI
+- The VR overlay renders natively and supports both OpenVR and OpenXR
+
+See [ARCHITECTURE.md](ARCHITECTURE.md) for the full picture.
 
 ## Building from source
 

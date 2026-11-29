@@ -720,6 +720,14 @@ defineCard(
             prefKey: 'webhookEnabled'
         },
         {
+            key: 'pause-with-do-not-disturb',
+            labelKey:
+                'view.settings.notifications.notifications.webhook.pause_with_do_not_disturb',
+            descriptionKey:
+                'view.settings.notifications.notifications.webhook.pause_with_do_not_disturb_description',
+            prefKey: 'webhookPauseWithDoNotDisturb'
+        },
+        {
             key: 'auth-events',
             labelKey:
                 'view.settings.notifications.notifications.webhook.auth_events_enabled',
@@ -946,6 +954,12 @@ defineCard('vr', 'wrist', 'view.settings.vr.wrist_overlay.header', [
         labelKey: 'view.settings.vr.wrist_overlay.battery_percentage',
         dependsOn: 'device-status',
         prefKey: 'wristOverlayShowBatteryPercent'
+    },
+    {
+        key: 'show-seconds',
+        labelKey: 'view.settings.vr.wrist_overlay.show_seconds',
+        dependsOn: 'enabled',
+        prefKey: 'wristOverlayShowSeconds'
     },
     {
         key: 'notifications',

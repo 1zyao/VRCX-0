@@ -1,3 +1,4 @@
+import { STORAGE_KEYS, readStoredText } from '@/lib/browserStorage';
 import { normalizeLanguageCode } from '@/localization/locales';
 import { commands } from '@/platform/tauri/bindings';
 import configRepository from '@/repositories/configRepository';
@@ -41,6 +42,11 @@ import {
 
 import { POST_UPDATE_CHANGELOG_TOAST_CONFIG_KEY } from '../changelogService';
 import { configureRecentActionCooldown } from '../recentActionService';
+import {
+    setShellNotificationIconDot,
+    setShellNotificationLayout,
+    setShellTaskbarIconDot
+} from '../shellNotificationDotService';
 import {
     normalizeAppCjkFontPack,
     normalizeAppFontFamily
@@ -159,6 +165,7 @@ export async function loadPreferenceSnapshot() {
         desktopWidgetNewestOnTop,
         webhookEnabled,
         webhookAuthEventsEnabled,
+        webhookPauseWithDoNotDisturb,
         webhookUrl,
         webhookFormat,
         webhookFields,
@@ -171,6 +178,7 @@ export async function loadPreferenceSnapshot() {
         wristOverlayDarkBackground,
         wristOverlayShowDevices,
         wristOverlayShowBatteryPercent,
+        wristOverlayShowSeconds,
         relaunchVRChatAfterCrash,
         vrcQuitFix,
         focusVrchatOnJoin,
@@ -231,7 +239,7 @@ export async function loadPreferenceSnapshot() {
         discordWorldNameAsDiscordStatus
     ] = await Promise.all([
         configRepository.getBool('navIsCollapsed', false),
-        configRepository.getInt('navPanelWidth', 240),
+        Number(readStoredText(STORAGE_KEYS.navPanelWidth) ?? 240),
         configRepository.getBool('rightSidebarOpen', true),
         configRepository.getString(
             'notificationLayout',
@@ -321,6 +329,7 @@ export async function loadPreferenceSnapshot() {
         configRepository.getBool('desktopWidgetNewestOnTop', true),
         configRepository.getBool('webhookEnabled', false),
         configRepository.getBool('webhookAuthEventsEnabled', true),
+        configRepository.getBool('webhookPauseWithDoNotDisturb', false),
         configRepository.getString('webhookUrl', ''),
         configRepository.getString('webhookFormat', 'generic'),
         configRepository.getString(
@@ -336,6 +345,7 @@ export async function loadPreferenceSnapshot() {
         configRepository.getBool('wristOverlayDarkBackground', true),
         configRepository.getBool('wristOverlayShowDevices', true),
         configRepository.getBool('wristOverlayShowBatteryPercent', false),
+        configRepository.getBool('wristOverlayShowSeconds', false),
         configRepository.getBool('relaunchVRChatAfterCrash', false),
         configRepository.getBool('vrcQuitFix', true),
         configRepository.getBool('focusVrchatOnJoin', false),
@@ -414,15 +424,11 @@ export async function loadPreferenceSnapshot() {
     useShellStore.getState().setSidebarOpen(!navIsCollapsed);
     useShellStore.getState().setNavWidth(navPanelWidth);
     useShellStore.getState().setRightSidebarOpen(rightSidebarOpen);
-    useShellStore
-        .getState()
-        .setNotificationLayout(
-            notificationLayout === 'table'
-                ? 'table'
-                : DEFAULT_NOTIFICATION_LAYOUT
-        );
-    useShellStore.getState().setNotificationIconDot(notificationIconDot);
-    useShellStore.getState().setTaskbarIconDot(taskbarIconDot);
+    setShellNotificationLayout(
+        notificationLayout === 'table' ? 'table' : DEFAULT_NOTIFICATION_LAYOUT
+    );
+    setShellNotificationIconDot(notificationIconDot);
+    setShellTaskbarIconDot(taskbarIconDot);
     useShellStore.getState().setAppearancePreferences({ hideNicknames });
     const resolvedTableDensity = normalizeTableDensity(
         tableDensity || (compactTableMode ? 'compact' : 'standard')
@@ -577,6 +583,7 @@ export async function loadPreferenceSnapshot() {
         desktopWidgetNewestOnTop: Boolean(desktopWidgetNewestOnTop),
         webhookEnabled: Boolean(webhookEnabled),
         webhookAuthEventsEnabled: Boolean(webhookAuthEventsEnabled),
+        webhookPauseWithDoNotDisturb: Boolean(webhookPauseWithDoNotDisturb),
         webhookUrl: String(webhookUrl || ''),
         webhookFormat: webhookFormat === 'discord' ? 'discord' : 'generic',
         webhookFields: String(webhookFields || DEFAULT_GENERIC_WEBHOOK_FIELDS),
@@ -591,6 +598,7 @@ export async function loadPreferenceSnapshot() {
         wristOverlayDarkBackground: Boolean(wristOverlayDarkBackground),
         wristOverlayShowDevices: Boolean(wristOverlayShowDevices),
         wristOverlayShowBatteryPercent: Boolean(wristOverlayShowBatteryPercent),
+        wristOverlayShowSeconds: Boolean(wristOverlayShowSeconds),
         relaunchVRChatAfterCrash: Boolean(relaunchVRChatAfterCrash),
         vrcQuitFix: Boolean(vrcQuitFix),
         focusVrchatOnJoin: Boolean(focusVrchatOnJoin),

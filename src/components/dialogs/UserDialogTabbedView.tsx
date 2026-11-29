@@ -12,7 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { useShallow } from 'zustand/react/shallow';
 import { shallow } from 'zustand/shallow';
 
-import { resolveSidebarStatusDotClassName } from '@/components/sidebar/friends-sidebar/friendsSidebarModel';
+import { resolveSidebarStatusDotClassName } from '@/components/friends/friendStatusModel';
 import type { FriendRosterById } from '@/domain/friends/types';
 import type { InstanceRosterRow } from '@/domain/instances/instanceRoster';
 import { useStableCommands } from '@/lib/useStableCommands';
@@ -630,6 +630,7 @@ export function UserDialogTabbedView({
         actionStatus,
         appearanceVisibility,
         avatarOverrideState,
+        bioLinks,
         canInviteFromCurrentLocation,
         currentAvatarTarget,
         currentUserAccountStanding,
@@ -646,12 +647,6 @@ export function UserDialogTabbedView({
         isFriend,
         loadStatus,
         moderationState,
-        noteSummary: (
-            (hideUserMemos ? '' : memo) ||
-            (hideUserNotes ? '' : normalizedText(profile.note))
-        )
-            .replace(/\s+/g, ' ')
-            .trim(),
         platform,
         PlatformIcon,
         previousDisplayNames,
@@ -679,6 +674,10 @@ export function UserDialogTabbedView({
         },
         onCopyUserId: () => {
             copyUserText(normalizedText(profile.id), t('dialog.user.info.id'));
+        },
+        onOpenLink: openExternalLink,
+        onCopyLink: (url: string) => {
+            copyUserText(url, t('dialog.group.info.links'));
         },
         onCopyUserUrl: () => {
             copyUserText(userUrl, t('dialog.user.info.url'));
@@ -752,7 +751,6 @@ export function UserDialogTabbedView({
             tabs
         },
         info: {
-            bioLinks,
             currentAvatarDisplayName,
             hideUserMemos,
             hideUserNotes,

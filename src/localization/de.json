@@ -718,6 +718,8 @@
             "save": "Speichern",
             "search": "Suchen",
             "select": "Auswählen",
+            "show_secret": "Anzeigen",
+            "hide_secret": "Verbergen",
             "cancel": "Abbrechen",
             "view_options": "Ansichtsoptionen",
             "cut": "Ausschneiden",
@@ -769,6 +771,9 @@
             "retry": "Erneut versuchen"
         },
         "error": {
+            "realtime_event_failed": "Live-Aktualisierung konnte nicht übernommen werden",
+            "runtime_bootstrap_failed": "VRCX-0 konnte nicht vollständig starten",
+            "language_sync_failed": "Anzeigesprache konnte nicht gewechselt werden",
             "action_failed": "Die Aktion konnte nicht abgeschlossen werden",
             "failed_to_load_data": "Die Daten konnten nicht geladen werden",
             "failed_open_instance_in_vrchat_falling_back_to_self_invite": "Instanz konnte nicht in VRChat geöffnet werden, es wird stattdessen eine Selbsteinladung verwendet",
@@ -798,6 +803,14 @@
             "kvk": "Koreanische Gebärdensprache",
             "nzs": "Neuseeländische Gebärdensprache",
             "tws": "Teochew"
+        },
+        "friend_action": {
+            "request_invite_title": "Einladung anfragen?",
+            "request_invite_confirm": "Einladung anfragen",
+            "invite_request_sent": "Einladungsanfrage gesendet",
+            "failed_to_request_invite": "Einladungsanfrage konnte nicht gesendet werden",
+            "boop_sent": "Boop gesendet",
+            "failed_to_send_boop": "Boop konnte nicht gesendet werden"
         }
     },
     "economy": {
@@ -1117,6 +1130,18 @@
         "hide_friends_sidebar": "Freundesleiste ausblenden",
         "enter_sidebar_mode": "Seitenleistenmodus",
         "restore_full_window": "Zum vollständigen Fenster zurückkehren",
+        "title_bar_card": {
+            "quick_search": "Suche nach Freunden, Avataren, Welten und Gruppen oder springe zu einer Seite oder einem Tool. Füge einen VRChat-Link oder eine ID (usr_, wrld_ usw.) ein, um sie direkt zu öffnen – der frühere Direktzugriff ist jetzt hier.",
+            "open_quick_search": "Schnellsuche öffnen",
+            "notification": "Freundschaftsanfragen, Einladungen, Gruppenmitteilungen und andere VRChat-Benachrichtigungen. Die Benachrichtigungszentrale zeigt die letzten 24 Stunden, ältere stehen im Verlauf.",
+            "unseen": "{count} ungelesen",
+            "open_notification_center": "Benachrichtigungszentrale öffnen",
+            "open_notification_history": "Benachrichtigungsverlauf anzeigen",
+            "open_assistant": "KI-Assistent öffnen",
+            "always_on_top": "Hält das VRCX-0-Fenster über anderen Fenstern.",
+            "sidebar_mode": "Verkleinert das Fenster auf eine schmale Leiste mit der Freundesliste – praktisch, um es beim AFK-Sein am Bildschirmrand zu lassen.",
+            "sidebar_mode_blocked": "Eine Aufgabe läuft noch. Du kannst wechseln, sobald sie fertig ist."
+        },
         "always_on_top": "Immer im Vordergrund",
         "zoom_in": "Vergrößern",
         "zoom_out": "Verkleinern",
@@ -1218,7 +1243,7 @@
             "change_title": "Sperrpasswort ändern",
             "change_description": "Gib dein aktuelles Sperrpasswort ein und wähle dann ein neues.",
             "clear_title": "Sperrpasswort entfernen",
-            "clear_description": "Gib dein VRChat-Kontopasswort ein, um den Sperrcode zu entfernen. Es wird nur mit dem lokal in VRCX-0 gespeicherten Passwort verglichen; nichts wird an die VRChat-Server gesendet."
+            "clear_description": "Bestätige mit deinem VRChat-Kontopasswort oder per QR-Code, dass du es bist, um den Sperrcode zu entfernen. Das Kontopasswort wird nur mit dem lokal in VRCX-0 gespeicherten verglichen; nichts wird an die VRChat-Server gesendet."
         },
         "recover": {
             "description": "Gib dein VRChat-Kontopasswort ein, um die Sperre zu entfernen. Es wird nur mit dem lokal in VRCX-0 gespeicherten Passwort verglichen; nichts wird an die VRChat-Server gesendet.",
@@ -1324,6 +1349,7 @@
             "favorites_section": "Favoriten",
             "group_by_instance": "Gruppen gleicher Instanzen anzeigen",
             "split_favorite_friends": "Favoriten nach Gruppe aufteilen",
+            "compact_rows": "Kompakte Freundesliste",
             "show_grouped_friends": "Freunde derselben Instanz auch in anderen Listen anzeigen",
             "same_instance_above_favorites": "Gleiche Instanz über Favoriten anzeigen",
             "sort_secondary": "Dann nach",
@@ -1389,8 +1415,6 @@
         },
         "success": {
             "vrchat_launch_request_sent": "In VRChat geöffnet",
-            "invite_request_sent": "Einladungsanfrage gesendet",
-            "boop_sent": "Boop gesendet",
             "friend_and_favorite_snapshots_refreshed": "Freunde aktualisiert"
         },
         "error": {
@@ -1419,14 +1443,12 @@
             "backToSavedAccounts": "Zurück zu gespeicherten Konten",
             "proxy_settings": "Proxy-Einstellungen",
             "proxy_description": "Lege den Proxy-Server fest, der vor der Anmeldung verwendet wird. Unterstützt 127.0.0.1:7890, http://127.0.0.1:7890 und socks5://127.0.0.1:7890.",
+            "more_options": "Weitere Optionen",
             "field": {
                 "username": "Benutzername oder E-Mail",
                 "password": "Passwort",
-                "saveCredentials": "Konto speichern"
-            },
-            "placeholder": {
-                "account": "VRChat-Konto",
-                "password": "VRChat-Passwort"
+                "saveCredentials": "Konto speichern",
+                "saveCredentialsHint": "Meldet dich automatisch wieder an, wenn die Sitzung abbricht"
             },
             "validation": {
                 "username_required": "Benutzername oder E-Mail ist erforderlich",
@@ -1456,6 +1478,15 @@
             "expired_account": {
                 "title": "Sitzung von {name} abgelaufen",
                 "description": "Für dieses Konto ist kein Passwort gespeichert, daher meldet sich VRCX-0 nicht automatisch erneut an. Gib dein Passwort ein oder scanne einen neuen QR-Code."
+            },
+            "tagline": "Desktop-Begleiter für VRChat: Freundes-Feed, Spielprotokoll, Favoriten",
+            "unofficial": "Kein offizielles VRChat-Produkt",
+            "account_explainer": {
+                "title": "Warum muss ich mich mit meinem VRChat-Konto anmelden?",
+                "account_data": "Online-Status, Feed und Favoriten deiner Freunde stammen aus deinem Konto. Es sind dieselben Infos, die du auch im Spiel siehst.",
+                "password_destination": "Benutzername und Passwort werden nur an die offiziellen VRChat-Server gesendet.",
+                "local_storage": "Anmeldedaten werden auf diesem Computer gespeichert und können jederzeit entfernt werden.",
+                "open_source": "Der Quellcode ist auf GitHub öffentlich einsehbar."
             }
         },
         "feed": {
@@ -1534,7 +1565,6 @@
                 "cannot_invite_no_current_vrchat_location_is_available": "Einladung nicht möglich: Kein aktueller VRChat-Standort verfügbar",
                 "cannot_invite_from_the_current_instance_type": "Einladung von diesem Instanztyp nicht möglich",
                 "cannot_invite_current_location_is_not_a_concrete_instance": "Einladung nicht möglich: Du befindest dich derzeit nicht in einer beitretbaren Instanz",
-                "cannot_request_invite_friend_is_not_online": "Einladungsanfrage nicht möglich: Freund ist nicht online",
                 "feed_query_failed": "Feed konnte nicht geladen werden"
             },
             "label": {
@@ -1548,9 +1578,7 @@
                 "stayed": "Aufenthalt {duration}"
             },
             "success": {
-                "vrchat_launch_request_sent": "In VRChat geöffnet",
-                "invite_request_sent": "Einladungsanfrage gesendet",
-                "boop_sent": "Boop gesendet"
+                "vrchat_launch_request_sent": "In VRChat geöffnet"
             },
             "loading": {
                 "loading_feed_rows": "Feed-Einträge werden geladen"
@@ -1569,15 +1597,11 @@
                 "failed_to_load_instance_history": "Instanzverlauf konnte nicht geladen werden",
                 "failed_to_launch_instance": "Instanz konnte nicht gestartet werden",
                 "failed_to_send_self_invite": "Selbsteinladung konnte nicht gesendet werden",
-                "failed_to_send_invite": "Einladung konnte nicht gesendet werden",
-                "failed_to_request_invite": "Einladungsanfrage konnte nicht gesendet werden",
-                "failed_to_send_boop": "Boop konnte nicht gesendet werden"
+                "failed_to_send_invite": "Einladung konnte nicht gesendet werden"
             },
             "modal": {
                 "send_invite": "Einladung senden?",
                 "invite": "Einladen",
-                "request_invite": "Einladung anfragen?",
-                "request_invite_2": "Einladung anfragen",
                 "send": "Senden"
             },
             "dynamic": {
@@ -1870,6 +1894,8 @@
                 "failed_to_search_worlds": "Welten konnten nicht durchsucht werden",
                 "failed_to_search_groups": "Gruppen konnten nicht durchsucht werden",
                 "failed_to_search_avatars": "Avatare konnten nicht durchsucht werden",
+                "avatar_provider_blocked": "Der Server des Avatar-Anbieters hat die Anfrage blockiert (HTTP {{status}}). Versuche es später erneut oder wähle einen anderen Anbieter.",
+                "avatar_search_http_error": "Avatare konnten nicht durchsucht werden (HTTP {{status}})",
                 "failed_to_save_avatar_provider": "Avatar-Anbieter konnte nicht gespeichert werden",
                 "failed_to_load_hot_worlds": "Beliebte Welten konnten nicht geladen werden"
             }
@@ -1943,8 +1969,6 @@
                 "local_favorite_group_deleted": "Lokale Favoritengruppe gelöscht",
                 "avatar_history_cleared": "Avatar-Verlauf gelöscht",
                 "vrchat_launch_request_sent": "In VRChat geöffnet",
-                "invite_request_sent": "Einladungsanfrage gesendet",
-                "boop_sent": "Boop gesendet",
                 "avatar_selected": "Avatar ausgewählt",
                 "copied_selected_favorite_ids": "Ausgewählte Favoriten-IDs kopiert",
                 "selected_favorites_removed": "Ausgewählte Favoriten entfernt",
@@ -2279,9 +2303,7 @@
             "success": {
                 "friend_detail_loading_cancelled": "Laden der Freundesdetails abgebrochen",
                 "roster_bootstrap_did_not_complete": "Freunde konnten nicht geladen werden",
-                "vrchat_launch_request_sent": "In VRChat geöffnet",
-                "invite_request_sent": "Einladungsanfrage gesendet",
-                "boop_sent": "Boop gesendet"
+                "vrchat_launch_request_sent": "In VRChat geöffnet"
             },
             "empty": {
                 "no_friends_are_available_for_mutual_friends_loading": "Keine Freunde für das Laden gemeinsamer Freunde verfügbar",
@@ -2808,6 +2830,7 @@
                 },
                 "history": {
                     "empty": "Noch nichts gesendet",
+                    "load_failed": "Gesendete Einträge konnten nicht geladen werden",
                     "summary": "{date} · {count} Bild(er)",
                     "open": "In Discord öffnen",
                     "retract": "Aus Discord löschen"
@@ -2919,6 +2942,8 @@
                 "title": "Chatbox",
                 "description": "Zeigt Uhrzeit, laufende Musik und eigene Texte in der Chatbox im Spiel an. Nachrichten kannst du direkt oder übersetzt senden.",
                 "save_failed": "Chatbox-Einstellungen konnten nicht gespeichert werden.",
+                "load_failed": "Chatbox-Einstellungen konnten nicht geladen werden.",
+                "enabled": "An VRChat senden",
                 "status": {
                     "off": "Aus",
                     "manual": "Zeigt deine Nachricht",
@@ -2932,6 +2957,7 @@
                     "placeholder": "Nachricht eingeben",
                     "translation": "Übersetzung",
                     "send": "Senden",
+                    "translate": "Übersetzen",
                     "cancel": "Abbrechen",
                     "translating": "Wird übersetzt…",
                     "translated": "Übersetzung",
@@ -2941,9 +2967,11 @@
                     "hint_translate": "Enter übersetzt · prüfen, dann senden",
                     "translation_failed": "Diese Nachricht konnte nicht übersetzt werden.",
                     "send_failed": "Die Nachricht konnte nicht gesendet werden.",
+                    "disabled": "Schalte „An VRChat senden“ ein, um Nachrichten zu senden.",
                     "game_not_running": "Starte VRChat, um Nachrichten zu senden.",
                     "isolated": "Schalte die Spielentkopplung aus, um Nachrichten zu senden.",
                     "translation_settings": "Übersetzungseinstellungen",
+                    "options": "Nachrichtenoptionen",
                     "set_up_translation": "Übersetzung einrichten",
                     "shorten_needs_llm": "Zum Kürzen mit KI in den Übersetzungseinstellungen ein LLM verwenden.",
                     "send_phrase": "Senden",
@@ -2960,6 +2988,7 @@
                     "remove_page": "Seite entfernen",
                     "empty_page": "Füge eine Zeile hinzu, damit diese Seite etwas anzeigt.",
                     "enabled": "Status anzeigen",
+                    "summary": "{on} von {total} Seiten aktiv",
                     "add_line": "Zeile hinzufügen",
                     "blank_line": "Leere Zeile",
                     "remove_line": "Zeile entfernen",
@@ -2976,7 +3005,7 @@
                 "afk": {
                     "title": "AFK",
                     "go_afk": "Auf AFK schalten",
-                    "back": "Bin zurück",
+                    "active": "Du bist gerade AFK",
                     "auto_headset": "Beim Absetzen des Headsets auf AFK schalten",
                     "auto_headset_hint": "Dafür muss das Handgelenk-Overlay oder die HMD-Benachrichtigungen aktiviert sein.",
                     "text": "AFK-Text",
@@ -2984,7 +3013,7 @@
                     "show_duration": "Abwesenheitsdauer anzeigen"
                 },
                 "settings": {
-                    "title": "Einstellungen",
+                    "connection": "OSC-Verbindung",
                     "host": "Adresse",
                     "port": "Port",
                     "typing_indicator": "Beim Tippen die Tipp-Anzeige (…) zeigen",
@@ -2996,7 +3025,7 @@
                 "editor": {
                     "insert_variable": "Wert einfügen",
                     "insert_symbol": "Symbole",
-                    "presets": "Stile",
+                    "presets": "Vorlagen",
                     "template_placeholder": "Text eingeben und Werte einfügen"
                 },
                 "variables": {
@@ -3013,7 +3042,8 @@
                     "gpu": "GPU-Auslastung",
                     "vram": "VRAM",
                     "gputemp": "GPU-Temperatur",
-                    "session": "Spielzeit dieser Sitzung"
+                    "session": "Spielzeit dieser Sitzung",
+                    "heartrate": "Herzfrequenz"
                 },
                 "formats": {
                     "hour12": "12 Stunden",
@@ -3042,8 +3072,44 @@
                     "time": "Uhrzeit",
                     "music": "Musik",
                     "system": "System",
-                    "session": "Spielzeit"
-                }
+                    "session": "Spielzeit",
+                    "heart_rate": "Herzfrequenz"
+                },
+                "heart_rate": {
+                    "title": "Herzfrequenz",
+                    "connect": "Verbinden",
+                    "off": "Nicht verbunden",
+                    "unavailable": "Kein Bluetooth gefunden oder Bluetooth ist aus",
+                    "waiting": "Warte auf {device} …",
+                    "connected": "Verbunden mit {device}",
+                    "bpm_unit": "bpm",
+                    "no_reading": "Verbunden mit {device} · kein Messwert",
+                    "incompatible": "Dieses Gerät liefert keine Herzfrequenz. Verbinde erneut, um ein anderes zu wählen.",
+                    "permission_denied": "Der Bluetooth-Zugriff ist blockiert. Erlaube ihn in den Systemeinstellungen und verbinde dann erneut.",
+                    "device": "Herzfrequenzgerät",
+                    "hint": "Füge {variable} in eine Statuszeile ein, um die Herzfrequenz in der Chatbox anzuzeigen.",
+                    "save_failed": "Herzfrequenz-Einstellungen konnten nicht gespeichert werden.",
+                    "send_parameters": "An Avatar-Parameter senden",
+                    "send_parameters_hint": "Standardmäßig werden HR und isHRBeat (Pulsoid und viele Booth-Prefabs) sowie VRCOSC/Heartrate von VRCOSC gesendet. Nur solange „An VRChat senden“ an ist.",
+                    "devices": "Funktioniert mit Standard-Bluetooth-Herzfrequenzgeräten: Brustgurte und Armbänder, Garmin, COROS, Huawei, Amazfit, Xiaomi Smart Band 10 und mehr. Schalte am Gerät die Herzfrequenzübertragung ein. Manche Geräte verbinden sich nur mit einem Gerät gleichzeitig, deine Handy-App kann sich dann trennen.",
+                    "parameters": {
+                        "title": "Avatar-Parameter",
+                        "description": "Lege fest, an welche Avatar-Parameter die Herzfrequenz gesendet wird. Trenne mehrere Namen mit Kommas; leere Felder werden nicht gesendet.",
+                        "value": "Herzfrequenz (Int)",
+                        "value_hint": "Schläge pro Minute, z. B. HR, HeartRateInt",
+                        "beat": "Herzschlag (Bool)",
+                        "beat_hint": "Bei jedem Schlag kurz an, z. B. isHRBeat",
+                        "connected": "Verbunden (Bool)",
+                        "connected_hint": "An, solange Messwerte ankommen, z. B. isHRConnected",
+                        "percent": "Herzfrequenzanteil (Float)",
+                        "percent_hint": "0–1, Herzfrequenz ÷ 240, z. B. HRPercent",
+                        "vrcosc": "Die VRCOSC/Heartrate-Parameter von VRCOSC werden immer gesendet und hiervon nicht beeinflusst.",
+                        "save_failed": "Die Avatar-Parameter konnten nicht gespeichert werden.",
+                        "open": "Parameternamen anpassen"
+                    }
+                },
+                "module_on": "An",
+                "module_off": "Aus"
             }
         },
         "profile": {
@@ -3163,6 +3229,7 @@
                     "hide_private_worlds": "Private Welten ausblenden",
                     "vr_device_status": "VR-Gerätestatus",
                     "battery_percentage": "Akkustand in Prozent",
+                    "show_seconds": "Sekunden anzeigen",
                     "wrist_feed_notifications": "Filter für Handgelenk-Overlay-Benachrichtigungen"
                 },
                 "test_mode": {
@@ -3500,7 +3567,7 @@
                     },
                     "do_not_disturb": {
                         "header": "Nicht stören",
-                        "description": "Pausiert vorübergehend Desktop-Benachrichtigungen, TTS, XSOverlay, OVR Toolkit und HMD-Einblendungen von VRCX-0. Webhooks, Handgelenk-Aktivitäten und der Benachrichtigungsverlauf laufen weiter.",
+                        "description": "Pausiert vorübergehend Desktop-Benachrichtigungen, TTS, XSOverlay, OVR Toolkit und HMD-Einblendungen von VRCX-0. Handgelenk-Aktivitäten und der Benachrichtigungsverlauf laufen weiter. Webhooks werden weiter gesendet, außer „Bei „Nicht stören“ pausieren“ ist unter Webhook-Benachrichtigungen aktiviert.",
                         "end_on_game_start": "Beim Start von VRChat ausschalten",
                         "end_on_game_start_description": "Gilt nur, wenn VRChat vom beendeten in den laufenden Zustand wechselt. Während des Spielens kann „Nicht stören“ erneut aktiviert werden.",
                         "busy_status": "Bei Status „Nicht stören“ aktivieren",
@@ -3552,6 +3619,8 @@
                     "webhook": {
                         "header": "Webhook-Benachrichtigungen",
                         "enabled": "Webhook-Zustellung aktivieren",
+                        "pause_with_do_not_disturb": "Bei „Nicht stören“ pausieren",
+                        "pause_with_do_not_disturb_description": "Solange „Nicht stören“ aktiv ist, werden auch keine Benachrichtigungs-Webhooks gesendet. Der VRChat-Status „Nicht stören“ und die Privatsphäre-Sperre halten Webhooks nicht an. Benachrichtigungen über fehlgeschlagene Anmeldungen werden weiterhin gesendet.",
                         "auth_events_enabled": "Automatische Login-Fehler-Benachrichtigungen senden",
                         "auth_events_description": "Sendet eine Benachrichtigung, wenn VRCX-0 einen abgebrochenen Hintergrund-Login nicht automatisch wiederherstellen kann.",
                         "url": "Webhook-URL",
@@ -3868,7 +3937,7 @@
                         "legacy_migration": "VRCX-Daten migrieren",
                         "legacy_migration_description": "Ersetzt die aktuelle VRCX-0-Konfiguration und -Datenbank durch Daten aus dem festen VRCX-Datenordner.",
                         "legacy_migration_confirm_title": "VRCX-0-Daten durch VRCX-Daten ersetzen?",
-                        "legacy_migration_confirm_description": "Dadurch werden die aktuellen VRCX-0-Einstellungen und die lokale Datenbank gelöscht und durch die Daten unter {path} ersetzt. VRCX-0 wird neu gestartet, um die Migration abzuschließen. Die ursprünglichen VRCX-Daten werden nicht verändert.",
+                        "legacy_migration_confirm_description": "Die aktuellen VRCX-0-Einstellungen und die lokale Datenbank werden gelöscht und durch die Daten aus diesem Pfad ersetzt:\n{path}\n\nVRCX-0 wird neu gestartet, um die Migration abzuschließen. Die ursprünglichen VRCX-Daten bleiben unverändert.",
                         "legacy_migration_confirm": "Migrieren & Neustarten",
                         "legacy_migration_not_available": "Es wurde keine unterstützte VRCX-Datenbank gefunden.",
                         "legacy_migration_restart_manually": "Migration ist bereit. Starte VRCX-0 neu, um sie abzuschließen.",
@@ -3981,7 +4050,11 @@
                 "game_log_unavailable": "Game Log nicht verfügbar",
                 "game_log_widget_failed": "Game-Log-Widget fehlgeschlagen",
                 "instance_widget_failed": "Instanz-Widget fehlgeschlagen",
-                "current_players_are_not_available_yet": "Aktuelle Spieler sind noch nicht verfügbar"
+                "current_players_are_not_available_yet": "Aktuelle Spieler sind noch nicht verfügbar",
+                "changes_not_saved_after_reset": "Die Dashboards wurden zurückgesetzt, bevor die Änderung gespeichert wurde. Versuche es erneut.",
+                "dashboard_not_found": "Dieses Dashboard existiert nicht mehr",
+                "create_produced_invalid_config": "Das Dashboard konnte nicht erstellt werden, weil seine Einstellungen ungültig sind.",
+                "update_produced_invalid_config": "Das Dashboard konnte nicht gespeichert werden, weil seine Einstellungen ungültig sind."
             },
             "empty": {
                 "no_feed_rows": "Keine Feed-Einträge",
@@ -4138,8 +4211,6 @@
                 "failed_to_launch_instance": "Instanz konnte nicht gestartet werden",
                 "failed_to_send_self_invite": "Selbsteinladung konnte nicht gesendet werden",
                 "failed_to_send_invite": "Einladung konnte nicht gesendet werden",
-                "failed_to_request_invite": "Einladungsanfrage konnte nicht gesendet werden",
-                "failed_to_send_boop": "Boop konnte nicht gesendet werden",
                 "failed_to_select_avatar": "Avatar konnte nicht ausgewählt werden",
                 "failed_to_create_local_favorite_group": "Lokale Favoritengruppe konnte nicht erstellt werden",
                 "failed_to_copy_selected_favorites": "Ausgewählte Favoriten konnten nicht kopiert werden",
@@ -4162,8 +4233,6 @@
                 "clear_avatar_history": "Avatar-Verlauf leeren?",
                 "send_invite": "Einladung senden?",
                 "invite": "Einladen",
-                "request_invite": "Einladung anfragen?",
-                "request_invite_2": "Einladung anfragen",
                 "send": "Senden",
                 "delete_value_favorites": "{value} Favoriten löschen?",
                 "this_action_cannot_be_undone": "Diese Aktion kann nicht rückgängig gemacht werden",
@@ -4205,17 +4274,13 @@
                 "failed_to_unfriend_value": "{value} konnte nicht entfreundet werden",
                 "failed_to_launch_instance": "Instanz konnte nicht gestartet werden",
                 "failed_to_send_self_invite": "Selbsteinladung konnte nicht gesendet werden",
-                "failed_to_send_invite": "Einladung konnte nicht gesendet werden",
-                "failed_to_request_invite": "Einladungsanfrage konnte nicht gesendet werden",
-                "failed_to_send_boop": "Boop konnte nicht gesendet werden"
+                "failed_to_send_invite": "Einladung konnte nicht gesendet werden"
             },
             "modal": {
                 "unfriend_user": "Nutzer entfreunden?",
                 "unfriend": "Entfreunden",
                 "send_invite": "Einladung senden?",
                 "invite": "Einladen",
-                "request_invite": "Einladung anfragen?",
-                "request_invite_2": "Einladung anfragen",
                 "send": "Senden"
             },
             "dynamic": {
@@ -4227,6 +4292,7 @@
         },
         "notifications": {
             "toast": {
+                "no_current_user_session": "Melde dich an, um Benachrichtigungen zu sehen",
                 "failed_to_load_notifications": "Benachrichtigungen konnten nicht geladen werden",
                 "failed_to_mark_notification_as_seen": "Benachrichtigung konnte nicht als gesehen markiert werden",
                 "failed_to_delete_notification": "Benachrichtigung konnte nicht gelöscht werden",
@@ -4795,7 +4861,6 @@
             },
             "groups": {
                 "header": "Gruppen",
-                "sort_by": "Sortieren nach:",
                 "own_groups": "Eigene Gruppen",
                 "mutual_groups": "Gemeinsame Gruppen",
                 "groups": "Gruppen",
@@ -4808,7 +4873,7 @@
             },
             "worlds": {
                 "header": "Welten",
-                "sort_by": "Sortieren nach:",
+                "current_occupants": "Aktuelle Spielerzahl",
                 "sorting": {
                     "name": "Name",
                     "updated": "Aktualisiert",
@@ -4826,7 +4891,6 @@
             },
             "avatars": {
                 "header": "Avatare",
-                "sort_by": "Sortieren nach:",
                 "sort_by_name": "Name",
                 "sort_by_update": "Aktualisiert",
                 "sort_by_uploaded": "Hochgeladen",
@@ -4944,8 +5008,6 @@
                 "visibility_hidden": "Ausgeblendet",
                 "moderator": "Moderator",
                 "muted": "Stummgeschaltet",
-                "order_by": "Sortieren nach",
-                "group_by": "Gruppieren nach",
                 "trust_level": "Vertrauensstufe",
                 "age_verified": "Alter verifiziert",
                 "platform": "Zuletzt genutzte Plattform",
@@ -4961,7 +5023,6 @@
                 "shared_connections_setting_updated": "Einstellung für geteilte Verbindungen aktualisiert",
                 "discord_connections_setting_updated": "Discord-Verbindungseinstellung aktualisiert",
                 "report_sent": "Meldung gesendet",
-                "boop_sent": "Boop gesendet",
                 "profile_details_updated": "Profildetails aktualisiert",
                 "group_invite_sent": "Gruppeneinladung gesendet",
                 "left_group": "Gruppe verlassen",
@@ -5018,9 +5079,6 @@
                 "invite_message_sent": "Einladungsnachricht gesendet",
                 "failed_to_send_invite": "Einladung konnte nicht gesendet werden",
                 "invite_request_message_sent": "Einladungsanfrage-Nachricht gesendet",
-                "invite_request_sent": "Einladungsanfrage gesendet",
-                "failed_to_request_invite": "Einladungsanfrage konnte nicht gesendet werden",
-                "failed_to_send_boop": "Boop konnte nicht gesendet werden",
                 "already_viewing_user": "Dieser Nutzer wird bereits angezeigt",
                 "failed_to_open_discord_profile": "Discord-Profil konnte nicht geöffnet werden",
                 "translation_failed": "Übersetzung fehlgeschlagen",
@@ -5125,14 +5183,20 @@
                 "future_proofing": "Zukunftssicher",
                 "labs": "Labs",
                 "cache": "Cache",
-                "restrictions_count_one": "{count} Einschränkung",
-                "restrictions_count_other": "{count} Einschränkungen",
                 "content_horror": "Horror",
                 "content_gore": "Gore",
                 "content_violence": "Gewalt",
                 "content_adult": "Erwachsene",
                 "content_sex": "Sexuell",
-                "pedestals": "Podeste"
+                "pedestals": "Podeste",
+                "emoji_disabled": "Emojis deaktiviert",
+                "stickers_disabled": "Sticker deaktiviert",
+                "pedestals_disabled": "Podeste deaktiviert",
+                "prints_disabled": "Drucke deaktiviert",
+                "drones_disabled": "Drohnen deaktiviert",
+                "props_disabled": "Gegenstände deaktiviert",
+                "third_person_view_disabled": "Third-Person-Ansicht deaktiviert",
+                "debug_allowed": "Debugging erlaubt"
             },
             "actions": {
                 "delete_cache_tooltip": "Welt aus dem Cache löschen",
@@ -5217,7 +5281,18 @@
                 "friends_visited": "Freunde, die hier waren",
                 "friends_last_visited": "Letzter Freundesbesuch",
                 "persistent_data": "Persistente Daten",
-                "cache_size": "Cache-Größe"
+                "cache_size": "Cache-Größe",
+                "sections": {
+                    "personal": "Du und diese Welt",
+                    "stats": "Publikum",
+                    "release": "Version & Veröffentlichung",
+                    "technical": "Technik",
+                    "tags": "Tags & Einschränkungen"
+                },
+                "favorite_rate": "Favoritenquote {rate} %",
+                "capacity_value": "Empfohlen {recommended} · Max. {max}",
+                "video_domains_count": "{count} erlaubte Domains",
+                "attributes": "Weitere Eigenschaften"
             },
             "json": {
                 "header": "JSON"
@@ -5361,6 +5436,13 @@
                 "failed_to_update_value": "{value} konnte nicht aktualisiert werden",
                 "value_copied": "{value} kopiert",
                 "set_value_as_your_vrchat_home_world": "{value} als deine VRChat-Heimatwelt festlegen?"
+            },
+            "rail": {
+                "online": "Online",
+                "favorites": "Favoriten",
+                "visits": "Besuche",
+                "capacity": "Kapazität",
+                "last_visited": "Zuletzt besucht"
             }
         },
         "avatar": {
@@ -5370,7 +5452,8 @@
                 "fallback": "Fallback",
                 "impostor": "Impostor",
                 "future_proofing": "Zukunftssicherung",
-                "cache": "Cache"
+                "cache": "Cache",
+                "marketplace": "Marktplatz"
             },
             "actions": {
                 "delete_cache_tooltip": "Avatar aus dem Cache löschen",
@@ -5421,7 +5504,13 @@
                 "gallery_move_earlier": "Nach vorne",
                 "gallery_move_later": "Nach hinten",
                 "gallery_delete_image": "Bild löschen",
-                "attributes": "Attribute"
+                "attributes": "Attribute",
+                "sections": {
+                    "personal": "Du und dieser Avatar",
+                    "details": "Details",
+                    "performance": "Leistung",
+                    "tags": "Tags"
+                }
             },
             "performance": {
                 "header": "Leistung",
@@ -5574,7 +5663,8 @@
                 "no_active_instances": "Keine aktiven Instanzen",
                 "no_active_instances_description": "Für diese Gruppe sind derzeit keine öffentlichen oder Gruppen-Instanzen gelistet.",
                 "no_recent_events": "Keine aktuellen Gruppen-Events",
-                "preview_banner": "{value}-Banner-Vorschau"
+                "preview_banner": "{value}-Banner-Vorschau",
+                "open_instances": "{count} Instanzen sind gerade offen"
             },
             "events": {
                 "header": "Events",
@@ -5768,6 +5858,26 @@
                 "join_state_invite": "Nur mit Einladung",
                 "join_state_closed": "Geschlossen",
                 "allow_join_prompt": "Personen in Gruppeninstanzen zum Beitritt auffordern"
+            },
+            "values": {
+                "privacy": {
+                    "default": "Öffentlich",
+                    "private": "Privat"
+                },
+                "join_state": {
+                    "open": "Offen",
+                    "request": "Auf Anfrage",
+                    "invite": "Nur mit Einladung",
+                    "closed": "Geschlossen"
+                },
+                "membership": {
+                    "member": "Mitglied",
+                    "inactive": "Kein Mitglied",
+                    "requested": "Angefragt",
+                    "invited": "Eingeladen",
+                    "banned": "Gesperrt",
+                    "userblocked": "Blockiert"
+                }
             }
         },
         "favorite": {
@@ -6727,7 +6837,9 @@
                 "switch_description": "Um zu {channel} zu wechseln, lade die neueste Version dieses Kanals herunter und installiere sie.",
                 "download_stable": "Neueste stabile Version herunterladen",
                 "download_beta": "Neueste Beta herunterladen",
-                "no_release": "In diesem Kanal ist keine Version verfügbar."
+                "no_release": "In diesem Kanal ist keine Version verfügbar.",
+                "stable_backup_hint": "Beta-Versionen können die Datenbank und andere Daten vor den stabilen Versionen aktualisieren. Sichere deine Daten, bevor du zur stabilen Version wechselst.",
+                "open_backup_tool": "Sicherungstool öffnen"
             }
         },
         "change_log": {
@@ -6975,7 +7087,7 @@
         },
         "email_otp": {
             "header": "Zwei-Faktor-Authentifizierung",
-            "description": "Gib den numerischen Code ein, der an deine E-Mail gesendet wurde",
+            "description": "Gib den Code ein, den VRChat dir per E-Mail geschickt hat. VRChat sendet diese E-Mail bei der Anmeldung auf einem neuen Gerät – das ist eine normale Sicherheitsprüfung.",
             "resend": "E-Mail erneut senden",
             "verify": "Bestätigen",
             "input_error": "Ungültiger Code"
@@ -7115,6 +7227,11 @@
             "preserved_work_database": "Gesicherte Arbeitsdatenbank des Upgrades",
             "database_upload_warning": "Diese Datenbank kann private Konto- und Aktivitätsdaten enthalten. Lade sie nicht auf GitHub hoch.",
             "use_new_database": "Neue Datenbank verwenden",
+            "newer_schema_title": "Diese Datenbank stammt von einer neueren VRCX-0-Version",
+            "update_to_latest": "Auf neueste Version aktualisieren",
+            "updating_to_latest": "Wird aktualisiert…",
+            "contact_discord": "Kontaktiere uns auf Discord",
+            "update_opened_download_page": "Die Aktualisierung in der App ist fehlgeschlagen. Die Download-Seite wurde im Browser geöffnet.",
             "fresh_start_confirm_title": "Eine neue Datenbank verwenden?",
             "fresh_start_confirm_description": "VRCX-0 bewahrt die aktuelle Datenbank und die Dateien des fehlgeschlagenen Upgrades in einem Wiederherstellungsordner auf und startet dann mit einer neuen, leeren Datenbank neu. Einstellungen, lokaler Verlauf und gespeicherte Kontodaten werden nicht in die neue Datenbank übernommen.",
             "fresh_start_restarting": "Die aktuelle Datenbank wird archiviert und VRCX-0 neu gestartet",
@@ -7217,6 +7334,9 @@
             "deleted": "Gesamter VRChat-Cache gelöscht"
         },
         "gamelog": {
+            "debug_logging_title": "Debug-Protokollierung einschalten",
+            "debug_logging_description": "Die Debug-Protokollierung von VRChat ist aus. Schalte sie im VRChat-Schnellmenü unter Einstellungen > Debug > Enable Debug Logging ein und betritt die Instanz danach erneut oder starte VRChat neu.",
+            "game_state_update_failed": "Spielstatus konnte nicht aktualisiert werden",
             "vrchat_must_be_closed": "VRChat muss geschlossen werden, bevor diese Option geändert werden kann"
         },
         "error": "Fehler",
@@ -7229,7 +7349,7 @@
     },
     "notifications": {
         "group_instance_opened": "Hat eine neue Instanz erstellt",
-        "group_instance_opened_location": "Hat eine neue Instanz erstellt: {location}",
+        "group_instance_opened_location": "Hat die neue Instanz {location} erstellt",
         "group_instances_opened": "Hat {count} neue Instanzen erstellt",
         "has_joined": "Beigetreten",
         "has_left": "Gegangen",
@@ -7240,7 +7360,7 @@
         "online_location": "Online in {location}",
         "online": "Online",
         "offline": "Offline",
-        "status_update": "Status: {status} {description}",
+        "status_update": "Status geändert zu {status} {description}",
         "invite": "Einladung nach {location} {message}",
         "request_invite": "Einladungsanfrage {message}",
         "invite_response": "Antwort auf Einladung {message}",
@@ -7248,7 +7368,7 @@
         "friend_request": "Freundschaftsanfrage",
         "friend": "Jetzt befreundet",
         "unfriend": "Nicht mehr befreundet",
-        "trust_level": "Vertrauensstufe: {trustLevel}",
+        "trust_level": "Vertrauensstufe ist jetzt {trustLevel}",
         "display_name": "Umbenannt in {displayName}",
         "group_announcement_title": "Gruppenankündigung",
         "group_event_created_title": "Gruppenereignis erstellt",
@@ -7259,12 +7379,12 @@
         "group_transfer_request_title": "Gruppenübertragungsanfrage",
         "group_left": "Du bist nicht mehr Mitglied dieser Gruppe",
         "group_member_updated": "Deine Mitgliedschaft in dieser Gruppe wurde aktualisiert",
-        "group_member_roles": "Deine Rollen: {roles}",
+        "group_member_roles": "Deine Rollen sind jetzt {roles}",
         "group_role_updated": "Die Rolle „{role}“ wurde geändert",
         "group_queue_ready_title": "Instanz-Warteschlange bereit",
         "instance_closed_title": "Instanz geschlossen",
-        "instance_closed_location": "Instanz geschlossen: {location}",
-        "avatar_change": "Avatar: {avatar}",
+        "instance_closed_location": "{location} geschlossen",
+        "avatar_change": "Avatar gewechselt zu {avatar}",
         "blocked_player_joined": "Blockierter Nutzer ist beigetreten",
         "blocked_player_left": "Blockierter Nutzer hat verlassen",
         "muted_player_joined": "Stummgeschalteter Nutzer ist beigetreten",
@@ -7439,6 +7559,28 @@
         "do_not_disturb_turn_off": "„Nicht stören“ ausschalten",
         "game_isolation": "Spielentkopplung",
         "game_isolation_active": "Spielentkopplung ist an · Zum Ausschalten klicken",
+        "chatbox_pages": "Seiten",
+        "chatbox_open": "Chatbox-Einstellungen öffnen",
+        "card": {
+            "click": "Klick",
+            "right_click": "Rechtsklick",
+            "on": "An",
+            "off": "Aus",
+            "on_click_through": "An · Durchklicken",
+            "turn_on": "Einschalten",
+            "turn_off": "Ausschalten",
+            "chatbox_click": "Chatbox ein- oder ausschalten",
+            "chatbox_right_click": "Seiten wählen, AFK oder Einstellungen öffnen",
+            "do_not_disturb_click": "Dauer wählen oder ausschalten",
+            "desktop_widget_right_click": "Anheften, Durchklicken und mehr",
+            "background_mode": "Hintergrundmodus",
+            "background_mode_description": "Schließt das Fenster und läuft mit etwa einem Zehntel des Speichers im Hintergrund weiter. Manche Seiten werden beim Zurückkehren eventuell zurückgesetzt.",
+            "game_isolation_description": "Für den Fall, dass im Spiel auf diesem PC ein anderes Konto angemeldet ist. Pausiert Spielprotokoll, Status und Automationen des lokalen Spiels.",
+            "game_isolation_click": "Details ansehen und einschalten",
+            "game_isolation_right_click": "Details anzeigen",
+            "proxy_click": "Proxy-Einstellungen ändern",
+            "offline_record_click": "Rekorder-Einstellungen öffnen"
+        },
         "do_not_disturb_failed": "„Nicht stören“ konnte nicht geändert werden",
         "world_collection_importing": "Welten-Sammlung wird importiert ({progress}/{total})",
         "game": "Spiel",
@@ -7480,7 +7622,6 @@
         "mutual_graph_fetching": "Gemeinsame Freunde werden abgerufen",
         "mutual_graph_progress": "Fortschritt des Beziehungsgraph-Abrufs",
         "start_background_mode": "In den Hintergrundmodus wechseln",
-        "start_background_mode_tooltip": "In den Hintergrundmodus wechseln",
         "modify_proxy_address": "Proxy-Adresse ändern",
         "proxy_disabled": "Proxy deaktiviert",
         "proxy_enabled_direct": "Proxy aktiviert, direkte Verbindung",
@@ -7489,14 +7630,15 @@
         "desktop_widget_off": "Desktop-Overlay ist aus",
         "desktop_widget_on": "Desktop-Overlay ist an",
         "desktop_widget_click_through": "Desktop-Overlay ist an (Mausklicks werden durchgelassen)",
-        "desktop_widget_failed": "Desktop-Overlay konnte nicht geändert werden",
-        "desktop_widget_menu_hint": "Rechtsklick für weitere Optionen"
+        "desktop_widget_failed": "Desktop-Overlay konnte nicht geändert werden"
     },
     "component": {
         "favorite_action_menu": {
             "toast": {
                 "failed_to_add_favorite": "Favorit konnte nicht hinzugefügt werden",
                 "failed_to_remove_favorite": "Favorit konnte nicht entfernt werden",
+                "move_failed_restored": "Verschieben in die neue Gruppe fehlgeschlagen. Der Favorit wurde in seine ursprüngliche Gruppe zurückgelegt.",
+                "move_failed_not_restored": "Verschieben in die neue Gruppe und Zurücklegen fehlgeschlagen. Der Eintrag ist nicht mehr in deinen VRChat-Favoriten.",
                 "failed_to_add_local_favorite": "Lokaler Favorit konnte nicht hinzugefügt werden",
                 "failed_to_remove_local_favorite": "Lokaler Favorit konnte nicht entfernt werden"
             }
@@ -7538,6 +7680,7 @@
             }
         },
         "instance_action_bar": {
+            "join": "Beitreten",
             "toast": {
                 "failed_to_send_self_invite": "Selbsteinladung konnte nicht gesendet werden",
                 "failed_to_refresh_instance": "Instanz konnte nicht aktualisiert werden",
@@ -7604,8 +7747,6 @@
                 "failed_to_launch_instance": "Instanz konnte nicht gestartet werden",
                 "failed_to_send_self_invite": "Selbsteinladung konnte nicht gesendet werden",
                 "failed_to_send_invite": "Einladung konnte nicht gesendet werden",
-                "failed_to_request_invite": "Einladungsanfrage konnte nicht gesendet werden",
-                "failed_to_send_boop": "Boop konnte nicht gesendet werden",
                 "failed_to_update_social_status": "Sozialer Status konnte nicht aktualisiert werden",
                 "failed_to_update_status_description": "Statusbeschreibung konnte nicht aktualisiert werden",
                 "failed_to_update_status": "Status konnte nicht aktualisiert werden"
@@ -7613,8 +7754,6 @@
             "modal": {
                 "send_invite": "Einladung senden?",
                 "invite": "Einladen",
-                "request_invite": "Einladung anfordern?",
-                "request_invite_2": "Einladung anfordern",
                 "send": "Senden",
                 "edit_status_description": "Statusbeschreibung bearbeiten"
             }
@@ -7731,7 +7870,7 @@
                 "failed_upgrade_description": "Das vorherige Datenbank-Upgrade ist fehlgeschlagen. Diese Datenbank kann erst wieder verwendet werden, nachdem sie manuell repariert wurde.",
                 "apply_upgrade_failed": "VRCX-0 konnte ein lokales Datenbank-Upgrade nicht anwenden",
                 "legacy_migration_restart_failed": "VRCX-0 konnte nicht neu starten, um deine vorhandenen VRCX-Daten zu migrieren. Du kannst es erneut versuchen oder überspringen, um mit der aktuellen Datenbank fortzufahren.",
-                "newer_schema_requires_newer_app": "Diese Datenbank verwendet Schemaversion {value}, aber diese VRCX-0-Version unterstützt nur bis Version {value2}. Installiere die neueste VRCX-0-Version, um sie zu öffnen."
+                "newer_schema_requires_newer_app": "Diese Datenbank wurde bereits von einer neueren VRCX-0-Version geöffnet (Schemaversion {value}), diese Version unterstützt nur bis Version {value2}. Aktualisiere auf die neueste Version, um sie zu öffnen. Falls sie sich danach immer noch nicht öffnen lässt, kontaktiere uns auf Discord."
             },
             "success": {
                 "database_update_complete": "Datenbank-Update abgeschlossen"

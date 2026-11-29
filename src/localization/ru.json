@@ -720,6 +720,8 @@
             "save": "Сохранить",
             "search": "Поиск",
             "select": "Выбрать",
+            "show_secret": "Показать",
+            "hide_secret": "Скрыть",
             "cancel": "Отмена",
             "view_options": "Параметры отображения",
             "cut": "Вырезать",
@@ -771,6 +773,9 @@
             "retry": "Повторить"
         },
         "error": {
+            "realtime_event_failed": "Не удалось применить обновление в реальном времени",
+            "runtime_bootstrap_failed": "VRCX-0 не удалось полностью запуститься",
+            "language_sync_failed": "Не удалось сменить язык интерфейса",
             "action_failed": "Не удалось выполнить действие",
             "failed_to_load_data": "Не удалось загрузить данные",
             "failed_open_instance_in_vrchat_falling_back_to_self_invite": "Не удалось открыть инстанс в VRChat, отправляется самоприглашение",
@@ -800,6 +805,14 @@
             "kvk": "Корейский жестовый язык",
             "nzs": "Новозеландский жестовый язык",
             "tws": "Чаошаньский"
+        },
+        "friend_action": {
+            "request_invite_title": "Запросить приглашение?",
+            "request_invite_confirm": "Просьба о приглашении",
+            "invite_request_sent": "Направлено приглашение",
+            "failed_to_request_invite": "Не удалось запросить приглашение",
+            "boop_sent": "Буп отправлен",
+            "failed_to_send_boop": "Не удалось отправить буп"
         }
     },
     "economy": {
@@ -833,7 +846,7 @@
     },
     "overlay": {
         "footer": {
-            "players": "Игроков: {count}",
+            "players": "Игроки {count}",
             "instance_duration": "Инстанс {duration}",
             "online_duration": "Онлайн {duration}"
         },
@@ -1127,6 +1140,18 @@
         "hide_friends_sidebar": "Скрыть боковую панель друзей",
         "enter_sidebar_mode": "Режим боковой панели",
         "restore_full_window": "Вернуться к полному окну",
+        "title_bar_card": {
+            "quick_search": "Ищите друзей, аватары, миры и группы или переходите к странице или инструменту. Вставьте ссылку или ID VRChat (usr_, wrld_ и т. п.), чтобы сразу открыть их — прежний «прямой доступ» теперь здесь.",
+            "open_quick_search": "Открыть быстрый поиск",
+            "notification": "Заявки в друзья, приглашения, объявления групп и другие уведомления VRChat. Центр уведомлений показывает последние 24 часа, более старые — в истории.",
+            "unseen": "Непрочитанных: {count}",
+            "open_notification_center": "Открыть центр уведомлений",
+            "open_notification_history": "Открыть историю уведомлений",
+            "open_assistant": "Открыть ИИ-ассистента",
+            "always_on_top": "Держит окно VRCX-0 поверх остальных окон.",
+            "sidebar_mode": "Сжимает окно до узкой полосы со списком друзей — удобно держать у края экрана, пока вы AFK.",
+            "sidebar_mode_blocked": "Выполняется задача. Переключиться можно после её завершения."
+        },
         "always_on_top": "Поверх всех окон",
         "zoom_in": "Увеличить",
         "zoom_out": "Уменьшить",
@@ -1228,7 +1253,7 @@
             "change_title": "Изменить пароль блокировки",
             "change_description": "Введите текущий пароль блокировки и задайте новый.",
             "clear_title": "Удалить пароль блокировки",
-            "clear_description": "Введите пароль аккаунта VRChat, чтобы удалить код блокировки. Он сверяется только с паролем, сохранённым локально в VRCX-0; на серверы VRChat ничего не отправляется."
+            "clear_description": "Подтвердите, что это вы, паролем аккаунта VRChat или QR-кодом, чтобы удалить код блокировки. Пароль аккаунта сверяется только с сохранённым локально в VRCX-0; на серверы VRChat ничего не отправляется."
         },
         "recover": {
             "description": "Введите пароль аккаунта VRChat, чтобы снять блокировку. Он сверяется только с паролем, сохранённым локально в VRCX-0; на серверы VRChat ничего не отправляется.",
@@ -1338,6 +1363,7 @@
             "favorites_section": "Избранное",
             "group_by_instance": "Показывать группы по инстансам",
             "split_favorite_friends": "Разделять избранных друзей по группам",
+            "compact_rows": "Компактный список друзей",
             "show_grouped_friends": "Показывать друзей из одного инстанса и в других списках",
             "same_instance_above_favorites": "Показывать группу одного инстанса выше избранного",
             "sort_secondary": "Тогда к",
@@ -1403,8 +1429,6 @@
         },
         "success": {
             "vrchat_launch_request_sent": "Открыто VRChat",
-            "invite_request_sent": "Направлено приглашение",
-            "boop_sent": "Буп отправлен",
             "friend_and_favorite_snapshots_refreshed": "Друзья обновлены"
         },
         "error": {
@@ -1433,14 +1457,12 @@
             "backToSavedAccounts": "Вернуться к сохранённым аккаунтам",
             "proxy_settings": "Настройки прокси-сервера",
             "proxy_description": "Укажите прокси-сервер, который будет использоваться перед входом. Поддерживаются 127.0.0.1:7890, http://127.0.0.1:7890 и socks5://127.0.0.1:7890.",
+            "more_options": "Другие параметры",
             "field": {
                 "username": "Имя пользователя или Email",
                 "password": "Пароль",
-                "saveCredentials": "Сохранить учетные данные"
-            },
-            "placeholder": {
-                "account": "Аккаунт VRChat",
-                "password": "VRChat пароль"
+                "saveCredentials": "Сохранить учетные данные",
+                "saveCredentialsHint": "Автоматически входит снова, если сессия прервётся"
             },
             "validation": {
                 "username_required": "Требуется имя пользователя или электронная почта",
@@ -1470,6 +1492,15 @@
             "expired_account": {
                 "title": "Сессия {name} истекла",
                 "description": "Для этого аккаунта пароль не сохранён, поэтому VRCX-0 не войдёт повторно автоматически. Введите пароль или отсканируйте новый QR-код."
+            },
+            "tagline": "Десктоп-компаньон для VRChat: лента друзей, журнал игры, избранное",
+            "unofficial": "Не является официальным продуктом VRChat",
+            "account_explainer": {
+                "title": "Зачем входить через аккаунт VRChat?",
+                "account_data": "Статусы друзей, лента и избранное берутся из вашего аккаунта. Это то же, что вы видите в игре.",
+                "password_destination": "Логин и пароль отправляются только на официальные серверы VRChat.",
+                "local_storage": "Данные для входа хранятся на этом компьютере, их можно удалить в любой момент.",
+                "open_source": "Исходный код открыт на GitHub."
             }
         },
         "feed": {
@@ -1548,7 +1579,6 @@
                 "cannot_invite_no_current_vrchat_location_is_available": "Невозможно пригласить: нет доступного текущего местоположения VRChat",
                 "cannot_invite_from_the_current_instance_type": "Невозможно пригласить из текущего типа",
                 "cannot_invite_current_location_is_not_a_concrete_instance": "Невозможно пригласить: вы сейчас не в инстансе, куда можно пригласить.",
-                "cannot_request_invite_friend_is_not_online": "Невозможно запросить приглашение: друг не в сети",
                 "feed_query_failed": "Не удалось загрузить ленту"
             },
             "label": {
@@ -1562,9 +1592,7 @@
                 "stayed": "Пребывание: {duration}"
             },
             "success": {
-                "vrchat_launch_request_sent": "Открыто VRChat",
-                "invite_request_sent": "Направлено приглашение",
-                "boop_sent": "Буп отправлен"
+                "vrchat_launch_request_sent": "Открыто VRChat"
             },
             "loading": {
                 "loading_feed_rows": "Загрузка записей ленты"
@@ -1583,15 +1611,11 @@
                 "failed_to_load_instance_history": "Не удалось загрузить историю инстанса",
                 "failed_to_launch_instance": "Ошибка запуска",
                 "failed_to_send_self_invite": "Не удалось отправить самоприглашение",
-                "failed_to_send_invite": "Не удалось отправить приглашение",
-                "failed_to_request_invite": "Не удалось запросить приглашение",
-                "failed_to_send_boop": "Не удалось отправить буп"
+                "failed_to_send_invite": "Не удалось отправить приглашение"
             },
             "modal": {
                 "send_invite": "Послать приглашение?",
                 "invite": "Приглашение",
-                "request_invite": "Запросить приглашение?",
-                "request_invite_2": "Просьба о приглашении",
                 "send": "Отправить"
             },
             "dynamic": {
@@ -1892,6 +1916,8 @@
                 "failed_to_search_worlds": "Не удалось найти миры",
                 "failed_to_search_groups": "Не удалось создать поисковые группы",
                 "failed_to_search_avatars": "Не удалось найти аватары",
+                "avatar_provider_blocked": "Сервер провайдера аватаров заблокировал запрос (HTTP {{status}}). Попробуйте позже или выберите другого провайдера.",
+                "avatar_search_http_error": "Не удалось найти аватары (HTTP {{status}})",
                 "failed_to_save_avatar_provider": "Не удалось сохранить провайдера аватаров",
                 "failed_to_load_hot_worlds": "Не удалось загрузить популярные миры"
             }
@@ -1967,8 +1993,6 @@
                 "local_favorite_group_deleted": "Локальная группа избранного удалена",
                 "avatar_history_cleared": "Очистить историю Аватара",
                 "vrchat_launch_request_sent": "Открыто VRChat",
-                "invite_request_sent": "Направлено приглашение",
-                "boop_sent": "Буп отправлен",
                 "avatar_selected": "Выбран Аватар",
                 "copied_selected_favorite_ids": "Выбранные избранные идентификаторы",
                 "selected_favorites_removed": "Выбранные избранное удалены",
@@ -2303,9 +2327,7 @@
             "success": {
                 "friend_detail_loading_cancelled": "Загрузка отменена",
                 "roster_bootstrap_did_not_complete": "Не удалось загрузить список друзей",
-                "vrchat_launch_request_sent": "Открыто VRChat",
-                "invite_request_sent": "Направлено приглашение",
-                "boop_sent": "Буп отправлен"
+                "vrchat_launch_request_sent": "Открыто VRChat"
             },
             "empty": {
                 "no_friends_are_available_for_mutual_friends_loading": "Нет друзей, которые могли бы погрузить их.",
@@ -2832,6 +2854,7 @@
                 },
                 "history": {
                     "empty": "Пока ничего не отправлено",
+                    "load_failed": "Не удалось загрузить отправленное",
                     "summary": "{date} · изображений: {count}",
                     "open": "Открыть в Discord",
                     "retract": "Удалить из Discord"
@@ -2945,6 +2968,8 @@
                 "title": "Chatbox",
                 "description": "Показывает в Chatbox время, текущую музыку и ваш текст, а также отправляет сообщения как есть или с переводом.",
                 "save_failed": "Не удалось сохранить настройки Chatbox.",
+                "load_failed": "Не удалось загрузить настройки Chatbox.",
+                "enabled": "Отправлять в VRChat",
                 "status": {
                     "off": "Выключено",
                     "manual": "Показывается ваше сообщение",
@@ -2958,6 +2983,7 @@
                     "placeholder": "Введите сообщение",
                     "translation": "Перевод",
                     "send": "Отправить",
+                    "translate": "Перевести",
                     "cancel": "Отмена",
                     "translating": "Перевод…",
                     "translated": "Перевод",
@@ -2967,9 +2993,11 @@
                     "hint_translate": "Enter — перевести · проверьте и отправьте",
                     "translation_failed": "Не удалось перевести сообщение.",
                     "send_failed": "Не удалось отправить сообщение.",
+                    "disabled": "Включите «Отправлять в VRChat», чтобы отправлять сообщения.",
                     "game_not_running": "Запустите VRChat, чтобы отправлять сообщения.",
                     "isolated": "Отключите изоляцию от игры, чтобы отправлять сообщения.",
                     "translation_settings": "Настройки перевода",
+                    "options": "Параметры сообщений",
                     "set_up_translation": "Настроить перевод",
                     "shorten_needs_llm": "Чтобы сокращать с ИИ, выберите LLM в настройках перевода.",
                     "send_phrase": "Отправить",
@@ -2986,6 +3014,7 @@
                     "remove_page": "Удалить страницу",
                     "empty_page": "Добавьте строку, чтобы на странице что-то показывалось.",
                     "enabled": "Показывать статус",
+                    "summary": "Включено страниц: {on} из {total}",
                     "add_line": "Добавить строку",
                     "blank_line": "Пустая строка",
                     "remove_line": "Удалить строку",
@@ -3002,7 +3031,7 @@
                 "afk": {
                     "title": "AFK",
                     "go_afk": "Отойти (AFK)",
-                    "back": "Я вернулся",
+                    "active": "Вы сейчас AFK",
                     "auto_headset": "Переключать на AFK, когда снимаете шлем",
                     "auto_headset_hint": "Нужно включить «Оверливание рейста» или «Уведомления в шлеме».",
                     "text": "Текст AFK",
@@ -3010,7 +3039,7 @@
                     "show_duration": "Показывать, как долго вас нет"
                 },
                 "settings": {
-                    "title": "Настройки",
+                    "connection": "Подключение OSC",
                     "host": "Адрес",
                     "port": "Порт",
                     "typing_indicator": "Показывать индикатор набора (…), пока вы печатаете",
@@ -3022,7 +3051,7 @@
                 "editor": {
                     "insert_variable": "Вставить значение",
                     "insert_symbol": "Символы",
-                    "presets": "Стили",
+                    "presets": "Шаблоны",
                     "template_placeholder": "Введите текст и вставьте значения"
                 },
                 "variables": {
@@ -3039,7 +3068,8 @@
                     "gpu": "Загрузка GPU",
                     "vram": "Видеопамять",
                     "gputemp": "Температура GPU",
-                    "session": "Время этой сессии"
+                    "session": "Время этой сессии",
+                    "heartrate": "Пульс"
                 },
                 "formats": {
                     "hour12": "12 часов",
@@ -3068,8 +3098,44 @@
                     "time": "Время",
                     "music": "Музыка",
                     "system": "Система",
-                    "session": "Время сессии"
-                }
+                    "session": "Время сессии",
+                    "heart_rate": "Пульс"
+                },
+                "heart_rate": {
+                    "title": "Пульс",
+                    "connect": "Подключить",
+                    "off": "Не подключено",
+                    "unavailable": "Bluetooth не найден или выключен",
+                    "waiting": "Ожидание: {device}…",
+                    "connected": "Подключено: {device}",
+                    "bpm_unit": "уд/мин",
+                    "no_reading": "Подключено: {device} · нет данных",
+                    "incompatible": "Это устройство не передаёт пульс. Подключитесь снова, чтобы выбрать другое.",
+                    "permission_denied": "Доступ к Bluetooth запрещён. Разрешите его в настройках системы и подключитесь снова.",
+                    "device": "пульсометр",
+                    "hint": "Чтобы показать пульс в Chatbox, вставьте {variable} в строку статуса.",
+                    "save_failed": "Не удалось сохранить настройки пульса.",
+                    "send_parameters": "Отправлять в параметры аватара",
+                    "send_parameters_hint": "По умолчанию отправляются HR и isHRBeat (Pulsoid и многие префабы с Booth), а также VRCOSC/Heartrate от VRCOSC. Только пока включено «Отправлять в VRChat».",
+                    "devices": "Работает со стандартными Bluetooth-пульсометрами: нагрудные ремни и браслеты, Garmin, COROS, Huawei, Amazfit, Xiaomi Smart Band 10 и другие. Включите на устройстве трансляцию пульса. Некоторые устройства подключаются только к одному устройству за раз, поэтому приложение на телефоне может отключиться.",
+                    "parameters": {
+                        "title": "Параметры аватара",
+                        "description": "Укажите, в какие параметры аватара отправлять пульс. Несколько имён разделяйте запятыми; пустые поля не отправляются.",
+                        "value": "Пульс (Int)",
+                        "value_hint": "Ударов в минуту, например HR, HeartRateInt",
+                        "beat": "Удар (Bool)",
+                        "beat_hint": "Кратко включается на каждый удар, например isHRBeat",
+                        "connected": "Подключено (Bool)",
+                        "connected_hint": "Включено, пока поступают данные, например isHRConnected",
+                        "percent": "Доля пульса (Float)",
+                        "percent_hint": "0–1, пульс ÷ 240, например HRPercent",
+                        "vrcosc": "Параметры VRCOSC/Heartrate от VRCOSC отправляются всегда и не зависят от этих настроек.",
+                        "save_failed": "Не удалось сохранить параметры аватара.",
+                        "open": "Изменить имена параметров"
+                    }
+                },
+                "module_on": "Включено",
+                "module_off": "Выключено"
             }
         },
         "profile": {
@@ -3189,6 +3255,7 @@
                     "hide_private_worlds": "Скрыть частные миры",
                     "vr_device_status": "Статус устройства VR",
                     "battery_percentage": "Аккумуляторная батарея (в процентах)",
+                    "show_seconds": "Показывать секунды",
                     "wrist_feed_notifications": "Фильтры уведомления Wrist"
                 },
                 "test_mode": {
@@ -3526,7 +3593,7 @@
                     },
                     "do_not_disturb": {
                         "header": "Не беспокоить",
-                        "description": "Временно приостанавливает уведомления рабочего стола, TTS, XSOverlay, OVR Toolkit и всплывающие уведомления VRCX-0 в шлеме. Вебхуки, лента на запястье и история уведомлений продолжают работать.",
+                        "description": "Временно приостанавливает уведомления рабочего стола, TTS, XSOverlay, OVR Toolkit и всплывающие уведомления VRCX-0 в шлеме. Лента на запястье и история уведомлений продолжают работать. Вебхуки отправляются, если в разделе «Webhook-уведомления» не включено «Приостанавливать в режиме «Не беспокоить»».",
                         "end_on_game_start": "Отключать при запуске VRChat",
                         "end_on_game_start_description": "Срабатывает только при переходе VRChat из остановленного состояния в запущенное. Режим можно снова включить во время игры.",
                         "busy_status": "Включать при статусе «Занят»",
@@ -3578,6 +3645,8 @@
                     "webhook": {
                         "header": "Webhook-уведомления",
                         "enabled": "Включить доставку webhook",
+                        "pause_with_do_not_disturb": "Приостанавливать в режиме «Не беспокоить»",
+                        "pause_with_do_not_disturb_description": "Пока включён режим «Не беспокоить», вебхуки уведомлений тоже не отправляются. Статус «Занят» в VRChat и блокировка конфиденциальности вебхуки не останавливают. Уведомления о сбое входа по-прежнему отправляются.",
                         "auth_events_enabled": "Отправлять уведомления о сбое автоматического входа",
                         "auth_events_description": "Отправляет уведомление, когда VRCX-0 не может автоматически восстановить прерванный фоновый вход.",
                         "url": "URL webhook",
@@ -3894,7 +3963,7 @@
                         "legacy_migration": "Перенести данные VRCX",
                         "legacy_migration_description": "Заменить существующий текст VRCX-0 конфигурация и база данных с данными из стационарной папки данных VRCX.",
                         "legacy_migration_confirm_title": "Заменить VRCX-0 данные с данными VRCX?",
-                        "legacy_migration_confirm_description": "Это позволит исключить и заменить нынешнюю VRCX-0 настройка и местная база данных с данными, найденными по адресу: {path}. VRCX-0 Первоначальные данные VRCX не будут видоизменяться.",
+                        "legacy_migration_confirm_description": "Текущие настройки и локальная база данных VRCX-0 будут удалены и заменены данными из этого расположения:\n{path}\n\nVRCX-0 перезапустится, чтобы завершить перенос. Исходные данные VRCX не изменятся.",
                         "legacy_migration_confirm": "Перезапустить и перезапустить",
                         "legacy_migration_not_available": "Поддержка базы данных VRCX не была найдена.",
                         "legacy_migration_restart_manually": "Миграция готова. VRCX-0 чтобы завершить его.",
@@ -4007,7 +4076,11 @@
                 "game_log_unavailable": "Недоступный журнал игры",
                 "game_log_widget_failed": "Ошибка виджета журнала игры",
                 "instance_widget_failed": "Неверный виджет случая",
-                "current_players_are_not_available_yet": "Нынешних игроков пока нет."
+                "current_players_are_not_available_yet": "Нынешних игроков пока нет.",
+                "changes_not_saved_after_reset": "Приборные панели были сброшены до сохранения изменения. Попробуйте ещё раз.",
+                "dashboard_not_found": "Эта панель управления больше не существует",
+                "create_produced_invalid_config": "Не удалось создать приборную панель: недопустимые настройки.",
+                "update_produced_invalid_config": "Не удалось сохранить приборную панель: недопустимые настройки."
             },
             "empty": {
                 "no_feed_rows": "Нет рядов передач",
@@ -4164,8 +4237,6 @@
                 "failed_to_launch_instance": "Ошибка запуска",
                 "failed_to_send_self_invite": "Не удалось отправить самоприглашение",
                 "failed_to_send_invite": "Не удалось отправить приглашение",
-                "failed_to_request_invite": "Не удалось запросить приглашение",
-                "failed_to_send_boop": "Не удалось отправить буп",
                 "failed_to_select_avatar": "Не удалось выбрать аватар",
                 "failed_to_create_local_favorite_group": "Не удалось создать местную избранную группу",
                 "failed_to_copy_selected_favorites": "Не удалось скопировать выбранные элементы избранного",
@@ -4188,8 +4259,6 @@
                 "clear_avatar_history": "Очистить историю аватара?",
                 "send_invite": "Послать приглашение?",
                 "invite": "Приглашение",
-                "request_invite": "Запросить приглашение?",
-                "request_invite_2": "Просьба о приглашении",
                 "send": "Отправить",
                 "delete_value_favorites": "Удалить {value} избранных?",
                 "this_action_cannot_be_undone": "Это действие не может быть отменено",
@@ -4231,17 +4300,13 @@
                 "failed_to_unfriend_value": "Не удалось удалить из друзей {value}",
                 "failed_to_launch_instance": "Ошибка запуска",
                 "failed_to_send_self_invite": "Не удалось отправить самоприглашение",
-                "failed_to_send_invite": "Не удалось отправить приглашение",
-                "failed_to_request_invite": "Не удалось запросить приглашение",
-                "failed_to_send_boop": "Не удалось отправить буп"
+                "failed_to_send_invite": "Не удалось отправить приглашение"
             },
             "modal": {
                 "unfriend_user": "Удалить пользователя из друзей?",
                 "unfriend": "Удалить из друзей",
                 "send_invite": "Послать приглашение?",
                 "invite": "Приглашение",
-                "request_invite": "Запросить приглашение?",
-                "request_invite_2": "Просьба о приглашении",
                 "send": "Отправить"
             },
             "dynamic": {
@@ -4253,6 +4318,7 @@
         },
         "notifications": {
             "toast": {
+                "no_current_user_session": "Войдите, чтобы видеть уведомления",
                 "failed_to_load_notifications": "Не удалось загрузить уведомления",
                 "failed_to_mark_notification_as_seen": "Не удалось отметить уведомление как просмотренное",
                 "failed_to_delete_notification": "Не удалось удалить уведомление",
@@ -4829,7 +4895,6 @@
             },
             "groups": {
                 "header": "Группы",
-                "sort_by": "Сортировать по:",
                 "own_groups": "Собственные группы",
                 "mutual_groups": "Взаимные группы",
                 "groups": "Группы",
@@ -4842,7 +4907,7 @@
             },
             "worlds": {
                 "header": "Миры",
-                "sort_by": "Сортировать по:",
+                "current_occupants": "Сейчас в мире",
                 "sorting": {
                     "name": "Имя",
                     "updated": "Обновлению",
@@ -4860,7 +4925,6 @@
             },
             "avatars": {
                 "header": "Аватары",
-                "sort_by": "Сортировать по:",
                 "sort_by_name": "Имени",
                 "sort_by_update": "Обновлению",
                 "sort_by_uploaded": "Загружено",
@@ -4978,8 +5042,6 @@
                 "visibility_hidden": "Скрытая",
                 "moderator": "Координатор",
                 "muted": "Выключено",
-                "order_by": "Заказ",
-                "group_by": "Группа",
                 "trust_level": "Уровень доверия",
                 "age_verified": "Возраст подтверждён",
                 "platform": "Последняя использованная платформа",
@@ -4995,7 +5057,6 @@
                 "shared_connections_setting_updated": "Настройка общих подключений обновлена",
                 "discord_connections_setting_updated": "Настройка подключений Discord обновлена",
                 "report_sent": "Направлено сообщение",
-                "boop_sent": "Буп отправлен",
                 "profile_details_updated": "Сведения профиля обновлены",
                 "group_invite_sent": "Приглашение в группу отправлено",
                 "left_group": "Левая группа",
@@ -5052,9 +5113,6 @@
                 "invite_message_sent": "Сообщение с приглашением отправлено",
                 "failed_to_send_invite": "Не удалось отправить приглашение",
                 "invite_request_message_sent": "Сообщение с запросом приглашения отправлено",
-                "invite_request_sent": "Направлено приглашение",
-                "failed_to_request_invite": "Не удалось запросить приглашение",
-                "failed_to_send_boop": "Не удалось отправить буп",
                 "already_viewing_user": "Вы уже просматриваете этого пользователя",
                 "failed_to_open_discord_profile": "Не удалось открыть профиль Discord",
                 "translation_failed": "Ошибка перевода",
@@ -5159,16 +5217,20 @@
                 "future_proofing": "Перспективные решения",
                 "labs": "Лаборатории",
                 "cache": "Кэш",
-                "restrictions_count_one": "{count} ограничение",
-                "restrictions_count_few": "{count} ограничения",
-                "restrictions_count_many": "{count} ограничений",
-                "restrictions_count_other": "{count} ограничения",
                 "content_horror": "Ужасы",
                 "content_gore": "Жестокость",
                 "content_violence": "Насилие",
                 "content_adult": "Для взрослых",
                 "content_sex": "Сексуальные",
-                "pedestals": "Пьедесталы"
+                "pedestals": "Пьедесталы",
+                "emoji_disabled": "Эмодзи отключены",
+                "stickers_disabled": "Стикеры отключены",
+                "pedestals_disabled": "Пьедесталы отключены",
+                "prints_disabled": "Печать снимков отключена",
+                "drones_disabled": "Дроны отключены",
+                "props_disabled": "Предметы отключены",
+                "third_person_view_disabled": "Вид от третьего лица отключён",
+                "debug_allowed": "Отладка разрешена"
             },
             "actions": {
                 "delete_cache_tooltip": "Удалить мир из кэша",
@@ -5253,7 +5315,18 @@
                 "friends_visited": "Друзья, которые здесь были",
                 "friends_last_visited": "Последний визит друга",
                 "persistent_data": "Стойкие данные",
-                "cache_size": "Размер кэша"
+                "cache_size": "Размер кэша",
+                "sections": {
+                    "personal": "Вы и этот мир",
+                    "stats": "Аудитория",
+                    "release": "Версия и публикация",
+                    "technical": "Технические данные",
+                    "tags": "Теги и ограничения"
+                },
+                "favorite_rate": "Доля в избранном {rate}%",
+                "capacity_value": "Рекомендуется {recommended} · Макс. {max}",
+                "video_domains_count": "Разрешённых доменов: {count}",
+                "attributes": "Прочие свойства"
             },
             "json": {
                 "header": "JSON"
@@ -5397,6 +5470,13 @@
                 "failed_to_update_value": "Не удалось обновить {value}",
                 "value_copied": "{value} скопировано",
                 "set_value_as_your_vrchat_home_world": "Сделать {value} домашним миром в VRChat?"
+            },
+            "rail": {
+                "online": "Онлайн",
+                "favorites": "В избранном",
+                "visits": "Посещения",
+                "capacity": "Вместимость",
+                "last_visited": "Последний визит"
             }
         },
         "avatar": {
@@ -5406,7 +5486,8 @@
                 "fallback": "Резервный",
                 "impostor": "Импостор",
                 "future_proofing": "Перспективные решения",
-                "cache": "Кэш"
+                "cache": "Кэш",
+                "marketplace": "Магазин"
             },
             "actions": {
                 "delete_cache_tooltip": "Удалить аватар из кэша",
@@ -5457,7 +5538,13 @@
                 "gallery_move_earlier": "Переместить раньше",
                 "gallery_move_later": "Переместить позже",
                 "gallery_delete_image": "Удалить изображение",
-                "attributes": "Атрибуты"
+                "attributes": "Атрибуты",
+                "sections": {
+                    "personal": "Вы и этот аватар",
+                    "details": "Подробности",
+                    "performance": "Производительность",
+                    "tags": "Теги"
+                }
             },
             "performance": {
                 "header": "Производительность",
@@ -5610,7 +5697,8 @@
                 "no_active_instances": "Нет активных инстансов",
                 "no_active_instances_description": "Сейчас для этой группы не указано ни одного публичного или группового инстанса.",
                 "no_recent_events": "Никаких последних групповых событий не произошло",
-                "preview_banner": "Предпросмотр баннера {value}"
+                "preview_banner": "Предпросмотр баннера {value}",
+                "open_instances": "Сейчас открыто инстансов: {count}"
             },
             "events": {
                 "header": "Мероприятия",
@@ -5804,6 +5892,26 @@
                 "join_state_invite": "Только по приглашению",
                 "join_state_closed": "Закрыто",
                 "allow_join_prompt": "Предлагать вступить тем, кто находится в инстансах группы"
+            },
+            "values": {
+                "privacy": {
+                    "default": "Публичная",
+                    "private": "Приватная"
+                },
+                "join_state": {
+                    "open": "Открытая",
+                    "request": "По заявке",
+                    "invite": "Только по приглашению",
+                    "closed": "Закрыта"
+                },
+                "membership": {
+                    "member": "Участник",
+                    "inactive": "Не участник",
+                    "requested": "Заявка отправлена",
+                    "invited": "Приглашён",
+                    "banned": "Заблокирован",
+                    "userblocked": "Заблокировано"
+                }
             }
         },
         "favorite": {
@@ -6764,7 +6872,9 @@
                 "switch_description": "Чтобы перейти на канал «{channel}», скачайте и установите его последнюю версию.",
                 "download_stable": "Скачать последнюю стабильную версию",
                 "download_beta": "Скачать последнюю бета-версию",
-                "no_release": "В этом канале нет доступных версий."
+                "no_release": "В этом канале нет доступных версий.",
+                "stable_backup_hint": "Бета-версии могут обновлять базу данных и другие данные раньше стабильных. Перед переходом на стабильную версию сделайте резервную копию данных.",
+                "open_backup_tool": "Открыть инструмент резервного копирования"
             }
         },
         "change_log": {
@@ -7012,7 +7122,7 @@
         },
         "email_otp": {
             "header": "Двухфакторная аутентификация",
-            "description": "Введите числовой код, который был отправлен на ваш email",
+            "description": "Введите код, который VRChat отправил вам на почту. VRChat присылает это письмо при входе с нового устройства — это обычная проверка безопасности.",
             "resend": "Отправить письмо повторно",
             "verify": "Подтвердить",
             "input_error": "Неверный код"
@@ -7152,6 +7262,11 @@
             "preserved_work_database": "Сохранённая рабочая база обновления",
             "database_upload_warning": "Эта база данных может содержать личные данные учётной записи и активности. Не загружайте её на GitHub.",
             "use_new_database": "Использовать новую базу",
+            "newer_schema_title": "Эта база данных из более новой версии VRCX-0",
+            "update_to_latest": "Обновить до последней версии",
+            "updating_to_latest": "Обновление…",
+            "contact_discord": "Написать нам в Discord",
+            "update_opened_download_page": "Не удалось обновить приложение. Страница загрузки открыта в браузере.",
             "fresh_start_confirm_title": "Использовать новую базу данных?",
             "fresh_start_confirm_description": "VRCX-0 сохранит текущую базу и файлы неудачного обновления в папке восстановления, а затем перезапустится с новой пустой базой. Настройки, локальная история и сохранённые данные учётных записей не будут перенесены в новую базу.",
             "fresh_start_restarting": "Текущая база архивируется, VRCX-0 перезапускается",
@@ -7254,6 +7369,9 @@
             "deleted": "Весь кэш VRChat удалён"
         },
         "gamelog": {
+            "debug_logging_title": "Включите журнал отладки",
+            "debug_logging_description": "Журнал отладки VRChat выключен. Включите его в быстром меню VRChat: Настройки > Debug > Enable Debug Logging, затем перезайдите в инстанс или перезапустите VRChat.",
+            "game_state_update_failed": "Не удалось обновить состояние игры",
             "vrchat_must_be_closed": "VRChat должен быть закрыт до того, как этот вариант может быть изменен"
         },
         "error": "Ошибка",
@@ -7266,18 +7384,18 @@
     },
     "notifications": {
         "group_instance_opened": "Создан новый инстанс",
-        "group_instance_opened_location": "Создан новый инстанс: {location}",
-        "group_instances_opened": "Создано новых инстансов: {count}",
+        "group_instance_opened_location": "Создан новый инстанс {location}",
+        "group_instances_opened": "Созданы новые инстансы ({count})",
         "has_joined": "Присоединился(-ась)",
         "has_left": "Вышел(-ла)",
-        "joined_with_others": "Присоединились: ещё {count}",
-        "left_with_others": "Вышли: ещё {count}",
+        "joined_with_others": "Присоединились ещё {count}",
+        "left_with_others": "Вышли ещё {count}",
         "is_joining": "Подключается",
         "gps": "В {location}",
-        "online_location": "В сети: {location}",
+        "online_location": "Онлайн в {location}",
         "online": "В сети",
         "offline": "Не в сети",
-        "status_update": "Статус: {status} {description}",
+        "status_update": "Сменил(а) статус на {status} {description}",
         "invite": "Приглашение в {location} {message}",
         "request_invite": "Запрос приглашения {message}",
         "invite_response": "Ответ на приглашение {message}",
@@ -7285,8 +7403,8 @@
         "friend_request": "Заявка в друзья",
         "friend": "Теперь в друзьях",
         "unfriend": "Больше не в друзьях",
-        "trust_level": "Уровень доверия: {trustLevel}",
-        "display_name": "Новое имя: {displayName}",
+        "trust_level": "Уровень доверия теперь {trustLevel}",
+        "display_name": "Сменил(а) имя на {displayName}",
         "group_announcement_title": "Групповое объявление",
         "group_event_created_title": "Создано групповое мероприятие",
         "group_event_starting_title": "Скоро начнётся групповое мероприятие",
@@ -7296,12 +7414,12 @@
         "group_transfer_request_title": "Запрос на передачу группы",
         "group_left": "Вы больше не состоите в этой группе",
         "group_member_updated": "Ваше участие в этой группе обновлено",
-        "group_member_roles": "Ваши роли: {roles}",
+        "group_member_roles": "Ваши роли теперь {roles}",
         "group_role_updated": "Роль «{role}» изменена",
         "group_queue_ready_title": "Очередь в инстанс готова",
         "instance_closed_title": "Инстанс закрыт",
-        "instance_closed_location": "Инстанс закрыт: {location}",
-        "avatar_change": "Аватар: {avatar}",
+        "instance_closed_location": "Инстанс {location} закрыт",
+        "avatar_change": "Сменил(а) аватар на {avatar}",
         "blocked_player_joined": "Заблокированный пользователь присоединился",
         "blocked_player_left": "Заблокированный пользователь ушел",
         "muted_player_joined": "Заглушённый пользователь присоединился",
@@ -7476,6 +7594,28 @@
         "do_not_disturb_turn_off": "Отключить режим «Не беспокоить»",
         "game_isolation": "Изоляция от игры",
         "game_isolation_active": "Изоляция от игры включена · Нажмите, чтобы выключить",
+        "chatbox_pages": "Страницы",
+        "chatbox_open": "Открыть настройки Chatbox",
+        "card": {
+            "click": "Клик",
+            "right_click": "Правый клик",
+            "on": "Вкл.",
+            "off": "Выкл.",
+            "on_click_through": "Вкл. · сквозные клики",
+            "turn_on": "Включить",
+            "turn_off": "Выключить",
+            "chatbox_click": "Включить или выключить Chatbox",
+            "chatbox_right_click": "Выбрать страницы, отойти (AFK) или открыть настройки",
+            "do_not_disturb_click": "Выбрать срок или выключить",
+            "desktop_widget_right_click": "Закрепление, сквозные клики и другое",
+            "background_mode": "Фоновый режим",
+            "background_mode_description": "Закрывает окно и продолжает работать в фоне, используя примерно в десять раз меньше памяти. После возврата некоторые страницы могут сброситься.",
+            "game_isolation_description": "Для случая, когда в игре на этом ПК вошли в другой аккаунт. Приостанавливает журнал, статус и автоматизацию, связанные с локальной игрой.",
+            "game_isolation_click": "Подробнее и включить",
+            "game_isolation_right_click": "Подробнее",
+            "proxy_click": "Изменить настройки прокси",
+            "offline_record_click": "Открыть настройки регистратора"
+        },
         "do_not_disturb_failed": "Не удалось изменить режим «Не беспокоить»",
         "world_collection_importing": "Импорт коллекции миров ({progress}/{total})",
         "game": "Игра",
@@ -7512,12 +7652,11 @@
         "instance_queue_waiting": "Ожидание",
         "instance_queue_position": "#{position}",
         "instance_queue_position_label": "6.11.4 Размещение",
-        "instance_queue_ready_to_join": "Инстанс готов к входу: {location}",
+        "instance_queue_ready_to_join": "Инстанс {location} готов к входу",
         "mutual_graph": "Взаимный график",
         "mutual_graph_fetching": "Поимка общих друзей",
         "mutual_graph_progress": "Прогресс построения графа общих друзей",
         "start_background_mode": "Переключиться в фоновый режим",
-        "start_background_mode_tooltip": "Переключиться в фоновый режим",
         "modify_proxy_address": "Изменить адрес прокси",
         "proxy_disabled": "Отключено",
         "proxy_enabled_direct": "Прокси включён, подключение напрямую",
@@ -7526,14 +7665,15 @@
         "desktop_widget_off": "Оверлей рабочего стола выключен",
         "desktop_widget_on": "Оверлей рабочего стола включён",
         "desktop_widget_click_through": "Оверлей рабочего стола включён (пропускает клики мыши)",
-        "desktop_widget_failed": "Не удалось изменить оверлей рабочего стола",
-        "desktop_widget_menu_hint": "Правый клик — дополнительные действия"
+        "desktop_widget_failed": "Не удалось изменить оверлей рабочего стола"
     },
     "component": {
         "favorite_action_menu": {
             "toast": {
                 "failed_to_add_favorite": "Не удалось добавить избранное",
                 "failed_to_remove_favorite": "Не удалось удалить избранное",
+                "move_failed_restored": "Не удалось переместить в новую группу, поэтому элемент возвращён в исходную группу.",
+                "move_failed_not_restored": "Не удалось ни переместить в новую группу, ни вернуть в исходную. Элемента больше нет в избранном VRChat.",
                 "failed_to_add_local_favorite": "Не удалось добавить локальное избранное",
                 "failed_to_remove_local_favorite": "Не удалось удалить локальное избранное"
             }
@@ -7575,6 +7715,7 @@
             }
         },
         "instance_action_bar": {
+            "join": "Зайти",
             "toast": {
                 "failed_to_send_self_invite": "Не удалось отправить самоприглашение",
                 "failed_to_refresh_instance": "Не удалось обновить инстанс",
@@ -7641,8 +7782,6 @@
                 "failed_to_launch_instance": "Ошибка запуска",
                 "failed_to_send_self_invite": "Не удалось отправить самоприглашение",
                 "failed_to_send_invite": "Не удалось отправить приглашение",
-                "failed_to_request_invite": "Не удалось запросить приглашение",
-                "failed_to_send_boop": "Не удалось отправить буп",
                 "failed_to_update_social_status": "Не удалось обновить социальный статус",
                 "failed_to_update_status_description": "Не удалось обновить описание состояния",
                 "failed_to_update_status": "Не удалось обновить статус"
@@ -7650,8 +7789,6 @@
             "modal": {
                 "send_invite": "Послать приглашение?",
                 "invite": "Приглашение",
-                "request_invite": "Запросить приглашение?",
-                "request_invite_2": "Просьба о приглашении",
                 "send": "Отправить",
                 "edit_status_description": "Описание состояния"
             }
@@ -7768,7 +7905,7 @@
                 "failed_upgrade_description": "Предыдущее обновление базы данных завершилось ошибкой. Эту базу нельзя использовать, пока она не будет восстановлена вручную.",
                 "apply_upgrade_failed": "VRCX-0 не удалось обновить локальную базу данных",
                 "legacy_migration_restart_failed": "VRCX-0 не удалось перезапуститься для переноса ваших данных VRCX. Вы можете попробовать снова или пропустить это и продолжить работу с текущей базой данных.",
-                "newer_schema_requires_newer_app": "Эта база данных использует версию схемы {value}, но текущая версия VRCX-0 поддерживает только до {value2}. Установите последнюю версию VRCX-0, чтобы открыть её."
+                "newer_schema_requires_newer_app": "Эту базу данных уже открывала более новая версия VRCX-0 (версия схемы {value}), а текущая версия поддерживает только до {value2}. Обновите VRCX-0 до последней версии, чтобы открыть её. Если после обновления она всё равно не открывается, напишите нам в Discord."
             },
             "success": {
                 "database_update_complete": "Обновление базы данных завершено"

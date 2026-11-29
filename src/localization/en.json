@@ -718,6 +718,8 @@
             "save": "Save",
             "search": "Search",
             "select": "Select",
+            "show_secret": "Show",
+            "hide_secret": "Hide",
             "cancel": "Cancel",
             "view_options": "View options",
             "cut": "Cut",
@@ -769,6 +771,9 @@
             "retry": "Retry"
         },
         "error": {
+            "realtime_event_failed": "Couldn't apply a live update",
+            "runtime_bootstrap_failed": "VRCX-0 couldn't finish starting up",
+            "language_sync_failed": "Couldn't switch the display language",
             "action_failed": "Couldn't complete that action",
             "failed_to_load_data": "Couldn't load the data",
             "failed_open_instance_in_vrchat_falling_back_to_self_invite": "Couldn't open the instance in VRChat. Sending you a self-invite instead.",
@@ -798,6 +803,14 @@
             "kvk": "Korean Sign Language",
             "nzs": "New Zealand Sign Language",
             "tws": "Teochew"
+        },
+        "friend_action": {
+            "request_invite_title": "Request invite?",
+            "request_invite_confirm": "Request Invite",
+            "invite_request_sent": "Invite request sent",
+            "failed_to_request_invite": "Failed to request invite",
+            "boop_sent": "Boop sent",
+            "failed_to_send_boop": "Failed to send boop"
         }
     },
     "economy": {
@@ -1117,6 +1130,18 @@
         "hide_friends_sidebar": "Hide Friends Sidebar",
         "enter_sidebar_mode": "Sidebar Mode",
         "restore_full_window": "Return to Full Window",
+        "title_bar_card": {
+            "quick_search": "Search friends, avatars, worlds and groups, or jump to a page or tool. Paste a VRChat link or ID (usr_, wrld_ and so on) to open it directly — the old Direct Access now lives here.",
+            "open_quick_search": "Open Quick Search",
+            "notification": "Friend requests, invites, group notices and other VRChat notifications. The notification center shows the last 24 hours; older ones are in the notification history.",
+            "unseen": "{count} unread",
+            "open_notification_center": "Open notification center",
+            "open_notification_history": "View notification history",
+            "open_assistant": "Open AI Assistant",
+            "always_on_top": "Keeps the VRCX-0 window above other windows.",
+            "sidebar_mode": "Shrinks the window to a narrow strip with just the friends list, handy to keep at the edge of the screen while idling.",
+            "sidebar_mode_blocked": "A task is still running. You can switch once it finishes."
+        },
         "always_on_top": "Always on Top",
         "zoom_in": "Zoom In",
         "zoom_out": "Zoom Out",
@@ -1218,7 +1243,7 @@
             "change_title": "Change lock password",
             "change_description": "Enter your current lock password, then choose a new one.",
             "clear_title": "Remove lock password",
-            "clear_description": "Enter your VRChat account password to remove the lock password. It is only checked against the password saved locally in VRCX-0; nothing is sent to the VRChat servers."
+            "clear_description": "Confirm it is you with your VRChat account password or a QR code to remove the lock password. The account password is only checked against the copy saved locally in VRCX-0; nothing is sent to the VRChat servers."
         },
         "recover": {
             "description": "Enter your VRChat account password to remove the lock. It is only checked against the password saved locally in VRCX-0; nothing is sent to the VRChat servers.",
@@ -1324,6 +1349,7 @@
             "favorites_section": "Favorites",
             "group_by_instance": "Group Friends in the Same Instance",
             "split_favorite_friends": "Split Favorites by Group",
+            "compact_rows": "Compact Friend List",
             "show_grouped_friends": "Also Show in Other Sections",
             "same_instance_above_favorites": "Place Same Instance Above Favorites",
             "sort_secondary": "Then by",
@@ -1389,8 +1415,6 @@
         },
         "success": {
             "vrchat_launch_request_sent": "Opened in VRChat",
-            "invite_request_sent": "Invite request sent",
-            "boop_sent": "Boop sent",
             "friend_and_favorite_snapshots_refreshed": "Friends refreshed"
         },
         "error": {
@@ -1419,14 +1443,12 @@
             "backToSavedAccounts": "Back to saved accounts",
             "proxy_settings": "Proxy Settings",
             "proxy_description": "The proxy server used to connect to VRChat, including sign-in. Supports 127.0.0.1:7890, http://127.0.0.1:7890, and socks5://127.0.0.1:7890.",
+            "more_options": "More options",
             "field": {
                 "username": "Username or Email",
                 "password": "Password",
-                "saveCredentials": "Save Account"
-            },
-            "placeholder": {
-                "account": "VRChat account",
-                "password": "VRChat password"
+                "saveCredentials": "Save Account",
+                "saveCredentialsHint": "Signs you back in automatically if the session drops"
             },
             "validation": {
                 "username_required": "Username or email is required",
@@ -1456,6 +1478,15 @@
             "expired_account": {
                 "title": "{name}'s session has expired",
                 "description": "No password is saved for this account, so VRCX-0 will not sign in again automatically. Enter your password or scan a new QR code."
+            },
+            "tagline": "A desktop companion for VRChat: friend feed, game log, favorites",
+            "unofficial": "Not an official VRChat product",
+            "account_explainer": {
+                "title": "Why do I need to sign in with my VRChat account?",
+                "account_data": "Your friends’ status, feed and favorites come from your account. It’s the same information you can see in game.",
+                "password_destination": "Your username and password are sent only to VRChat’s official servers.",
+                "local_storage": "Sign-in data is stored on this computer, and you can remove it at any time.",
+                "open_source": "The source code is public on GitHub."
             }
         },
         "feed": {
@@ -1534,7 +1565,6 @@
                 "cannot_invite_no_current_vrchat_location_is_available": "Cannot invite: you're not in an instance right now",
                 "cannot_invite_from_the_current_instance_type": "Cannot invite: your current instance doesn't allow invites",
                 "cannot_invite_current_location_is_not_a_concrete_instance": "Cannot invite: you're not currently in a joinable instance",
-                "cannot_request_invite_friend_is_not_online": "Cannot request invite: friend is not online",
                 "feed_query_failed": "Couldn't load the feed"
             },
             "label": {
@@ -1548,9 +1578,7 @@
                 "stayed": "Stayed {duration}"
             },
             "success": {
-                "vrchat_launch_request_sent": "Opened in VRChat",
-                "invite_request_sent": "Invite request sent",
-                "boop_sent": "Boop sent"
+                "vrchat_launch_request_sent": "Opened in VRChat"
             },
             "loading": {
                 "loading_feed_rows": "Loading feed entries"
@@ -1569,15 +1597,11 @@
                 "failed_to_load_instance_history": "Failed to load instance history",
                 "failed_to_launch_instance": "Failed to launch instance",
                 "failed_to_send_self_invite": "Failed to send self-invite",
-                "failed_to_send_invite": "Failed to send invite",
-                "failed_to_request_invite": "Failed to request invite",
-                "failed_to_send_boop": "Failed to send boop"
+                "failed_to_send_invite": "Failed to send invite"
             },
             "modal": {
                 "send_invite": "Send invite?",
                 "invite": "Invite",
-                "request_invite": "Request invite?",
-                "request_invite_2": "Request Invite",
                 "send": "Send"
             },
             "dynamic": {
@@ -1872,6 +1896,8 @@
                 "failed_to_search_worlds": "Failed to search worlds",
                 "failed_to_search_groups": "Failed to search groups",
                 "failed_to_search_avatars": "Failed to search avatars",
+                "avatar_provider_blocked": "The avatar provider’s server blocked this request (HTTP {{status}}). Try again later or switch providers.",
+                "avatar_search_http_error": "Avatar search failed (HTTP {{status}})",
                 "failed_to_save_avatar_provider": "Failed to save avatar provider",
                 "failed_to_load_hot_worlds": "Failed to load hot worlds"
             }
@@ -1945,8 +1971,6 @@
                 "local_favorite_group_deleted": "Local favorite group deleted",
                 "avatar_history_cleared": "Avatar history cleared",
                 "vrchat_launch_request_sent": "Opened in VRChat",
-                "invite_request_sent": "Invite request sent",
-                "boop_sent": "Boop sent",
                 "avatar_selected": "Avatar selected",
                 "copied_selected_favorite_ids": "Copied selected favorite IDs",
                 "selected_favorites_removed": "Selected favorites removed",
@@ -2283,9 +2307,7 @@
             "success": {
                 "friend_detail_loading_cancelled": "Friend detail loading cancelled",
                 "roster_bootstrap_did_not_complete": "Couldn't load your friends",
-                "vrchat_launch_request_sent": "Opened in VRChat",
-                "invite_request_sent": "Invite request sent",
-                "boop_sent": "Boop sent"
+                "vrchat_launch_request_sent": "Opened in VRChat"
             },
             "empty": {
                 "no_friends_are_available_for_mutual_friends_loading": "You have no friends to load mutual friends for.",
@@ -2812,6 +2834,7 @@
                 },
                 "history": {
                     "empty": "Nothing sent yet",
+                    "load_failed": "Couldn't load what you've sent",
                     "summary": "{date} · {count} image(s)",
                     "open": "Open in Discord",
                     "retract": "Delete from Discord"
@@ -2923,6 +2946,8 @@
                 "title": "Chatbox",
                 "description": "Show the time, what you are playing and your own text in the in-game chatbox, or type and translate messages.",
                 "save_failed": "Couldn't save Chatbox settings.",
+                "load_failed": "Couldn't load Chatbox settings.",
+                "enabled": "Send to VRChat",
                 "status": {
                     "off": "Off",
                     "manual": "Showing your message",
@@ -2936,6 +2961,7 @@
                     "placeholder": "Type a message",
                     "translation": "Translation",
                     "send": "Send",
+                    "translate": "Translate",
                     "cancel": "Cancel",
                     "translating": "Translating…",
                     "translated": "Translation",
@@ -2945,9 +2971,11 @@
                     "hint_translate": "Enter translates · check it, then send",
                     "translation_failed": "Couldn't translate this message.",
                     "send_failed": "Couldn't send the message.",
+                    "disabled": "Turn on Send to VRChat to send messages.",
                     "game_not_running": "Start VRChat to send messages.",
                     "isolated": "Turn off game isolation to send messages.",
                     "translation_settings": "Translation settings",
+                    "options": "Message options",
                     "set_up_translation": "Set up translation",
                     "shorten_needs_llm": "To shorten with AI, use an LLM in translation settings.",
                     "send_phrase": "Send",
@@ -2964,6 +2992,7 @@
                     "remove_page": "Remove page",
                     "empty_page": "Add a line to show something on this page.",
                     "enabled": "Show status",
+                    "summary": "{on} of {total} pages on",
                     "add_line": "Add line",
                     "blank_line": "Blank line",
                     "remove_line": "Remove line",
@@ -2980,7 +3009,7 @@
                 "afk": {
                     "title": "AFK",
                     "go_afk": "Go AFK",
-                    "back": "I'm back",
+                    "active": "You're AFK now",
                     "auto_headset": "Switch to AFK when you take off your headset",
                     "auto_headset_hint": "Needs Wrist Overlay or HMD Notifications turned on.",
                     "text": "AFK text",
@@ -2988,7 +3017,7 @@
                     "show_duration": "Show how long you have been away"
                 },
                 "settings": {
-                    "title": "Settings",
+                    "connection": "OSC connection",
                     "host": "Address",
                     "port": "Port",
                     "typing_indicator": "Show the typing indicator (…) while you type",
@@ -3000,7 +3029,7 @@
                 "editor": {
                     "insert_variable": "Insert value",
                     "insert_symbol": "Symbols",
-                    "presets": "Styles",
+                    "presets": "Presets",
                     "template_placeholder": "Type text and insert values"
                 },
                 "variables": {
@@ -3017,7 +3046,8 @@
                     "gpu": "GPU usage",
                     "vram": "VRAM",
                     "gputemp": "GPU temperature",
-                    "session": "Session time"
+                    "session": "Session time",
+                    "heartrate": "Heart rate"
                 },
                 "formats": {
                     "hour12": "12-hour",
@@ -3046,8 +3076,44 @@
                     "time": "Time",
                     "music": "Music",
                     "system": "System",
-                    "session": "Session"
-                }
+                    "session": "Session",
+                    "heart_rate": "Heart rate"
+                },
+                "heart_rate": {
+                    "title": "Heart rate",
+                    "connect": "Connect",
+                    "off": "Not connected",
+                    "unavailable": "No Bluetooth found on this computer, or it's turned off",
+                    "waiting": "Waiting for {device}…",
+                    "connected": "Connected to {device}",
+                    "bpm_unit": "bpm",
+                    "no_reading": "Connected to {device} · no reading",
+                    "incompatible": "That device doesn't share heart rate. Connect again to pick another one.",
+                    "permission_denied": "Bluetooth access is blocked. Allow it in your system settings, then connect again.",
+                    "device": "heart rate device",
+                    "hint": "To show it in the chatbox, insert {variable} into a status line.",
+                    "save_failed": "Couldn't save heart rate settings.",
+                    "send_parameters": "Send to avatar parameters",
+                    "send_parameters_hint": "By default sends HR and isHRBeat (Pulsoid and many Booth prefabs) plus VRCOSC's VRCOSC/Heartrate parameters. Only while Send to VRChat is on.",
+                    "devices": "Works with standard Bluetooth heart rate devices: chest straps and armbands, Garmin, COROS, Huawei, Amazfit, Xiaomi Smart Band 10 and more. Turn on heart rate broadcast on the device. Some devices connect to only one thing at a time, so your phone app may disconnect.",
+                    "parameters": {
+                        "title": "Avatar parameters",
+                        "description": "Choose which avatar parameters receive your heart rate. Separate several names with commas; leave a field empty to stop sending it.",
+                        "value": "Heart rate (Int)",
+                        "value_hint": "Beats per minute, e.g. HR, HeartRateInt",
+                        "beat": "Heartbeat (Bool)",
+                        "beat_hint": "Turns on briefly with every beat, e.g. isHRBeat",
+                        "connected": "Connected (Bool)",
+                        "connected_hint": "On while readings are coming in, e.g. isHRConnected",
+                        "percent": "Heart rate ratio (Float)",
+                        "percent_hint": "0–1, heart rate ÷ 240, e.g. HRPercent",
+                        "vrcosc": "VRCOSC's VRCOSC/Heartrate parameters are always sent and aren't affected by these settings.",
+                        "save_failed": "Couldn't save the avatar parameters.",
+                        "open": "Customize parameter names"
+                    }
+                },
+                "module_on": "On",
+                "module_off": "Off"
             }
         },
         "profile": {
@@ -3168,6 +3234,7 @@
                     "hide_private_worlds": "Hide Private Worlds",
                     "vr_device_status": "VR Device Status",
                     "battery_percentage": "Battery Percentage",
+                    "show_seconds": "Show Seconds",
                     "wrist_feed_notifications": "Wrist Overlay Notification Filters"
                 },
                 "test_mode": {
@@ -3637,7 +3704,7 @@
                     },
                     "do_not_disturb": {
                         "header": "Do Not Disturb",
-                        "description": "Temporarily pauses desktop notifications, TTS, XSOverlay, OVR Toolkit, and VRCX-0 HMD popups. Webhooks, the wrist overlay feed, and notification history keep working.",
+                        "description": "Temporarily pauses desktop notifications, TTS, XSOverlay, OVR Toolkit, and VRCX-0 HMD popups. The wrist overlay feed and notification history keep working. Webhooks keep sending unless Pause During Do Not Disturb is on in Webhook Notifications.",
                         "end_on_game_start": "Turn off when VRChat starts",
                         "end_on_game_start_description": "Only applies when VRChat changes from stopped to running. You can turn Do Not Disturb on again while playing.",
                         "busy_status": "Turn on while your status is Do Not Disturb",
@@ -3689,6 +3756,8 @@
                     "webhook": {
                         "header": "Webhook Notifications",
                         "enabled": "Enable Webhook Delivery",
+                        "pause_with_do_not_disturb": "Pause During Do Not Disturb",
+                        "pause_with_do_not_disturb_description": "While Do Not Disturb is on, notification webhooks stop too. Your VRChat Do Not Disturb status and the privacy lock don’t stop webhooks. Sign-in failure notifications are still sent.",
                         "auth_events_enabled": "Send Automatic Sign-In Failure Notifications",
                         "auth_events_description": "Send a notification when VRCX-0 cannot automatically restore a dropped background sign-in.",
                         "url": "Webhook URL",
@@ -4005,7 +4074,7 @@
                         "legacy_migration": "Migrate VRCX Data",
                         "legacy_migration_description": "Replace the current VRCX-0 configuration and database with data from the fixed VRCX data folder.",
                         "legacy_migration_confirm_title": "Replace VRCX-0 data with VRCX data?",
-                        "legacy_migration_confirm_description": "This will delete and replace the current VRCX-0 settings and local database with the data found at {path}. VRCX-0 will restart to complete the migration. The original VRCX data will not be modified.",
+                        "legacy_migration_confirm_description": "This deletes the current VRCX-0 settings and local database and replaces them with the data from:\n{path}\n\nVRCX-0 will restart to finish the migration. The original VRCX data will not be modified.",
                         "legacy_migration_confirm": "Migrate and Restart",
                         "legacy_migration_not_available": "No supported VRCX database was found.",
                         "legacy_migration_restart_manually": "Migration is ready. Restart VRCX-0 to complete it.",
@@ -4118,7 +4187,11 @@
                 "game_log_unavailable": "Game log unavailable",
                 "game_log_widget_failed": "Game log widget failed",
                 "instance_widget_failed": "Instance widget failed",
-                "current_players_are_not_available_yet": "Current players are not available yet"
+                "current_players_are_not_available_yet": "Current players are not available yet",
+                "changes_not_saved_after_reset": "Dashboards were reset before this change was saved. Try again.",
+                "dashboard_not_found": "This dashboard no longer exists",
+                "create_produced_invalid_config": "Couldn't create the dashboard because its settings are invalid.",
+                "update_produced_invalid_config": "Couldn't save the dashboard because its settings are invalid."
             },
             "empty": {
                 "no_feed_rows": "No feed entries",
@@ -4275,8 +4348,6 @@
                 "failed_to_launch_instance": "Failed to launch instance",
                 "failed_to_send_self_invite": "Failed to send self-invite",
                 "failed_to_send_invite": "Failed to send invite",
-                "failed_to_request_invite": "Failed to request invite",
-                "failed_to_send_boop": "Failed to send boop",
                 "failed_to_select_avatar": "Failed to select avatar",
                 "failed_to_create_local_favorite_group": "Failed to create local favorite group",
                 "failed_to_copy_selected_favorites": "Failed to copy selected favorites",
@@ -4299,8 +4370,6 @@
                 "clear_avatar_history": "Clear avatar history?",
                 "send_invite": "Send invite?",
                 "invite": "Invite",
-                "request_invite": "Request invite?",
-                "request_invite_2": "Request Invite",
                 "send": "Send",
                 "delete_value_favorites": "Delete {value} favorites?",
                 "this_action_cannot_be_undone": "This action cannot be undone",
@@ -4342,17 +4411,13 @@
                 "failed_to_unfriend_value": "Failed to unfriend {value}",
                 "failed_to_launch_instance": "Failed to launch instance",
                 "failed_to_send_self_invite": "Failed to send self-invite",
-                "failed_to_send_invite": "Failed to send invite",
-                "failed_to_request_invite": "Failed to request invite",
-                "failed_to_send_boop": "Failed to send boop"
+                "failed_to_send_invite": "Failed to send invite"
             },
             "modal": {
                 "unfriend_user": "Unfriend user?",
                 "unfriend": "Unfriend",
                 "send_invite": "Send invite?",
                 "invite": "Invite",
-                "request_invite": "Request invite?",
-                "request_invite_2": "Request Invite",
                 "send": "Send"
             },
             "dynamic": {
@@ -4364,6 +4429,7 @@
         },
         "notifications": {
             "toast": {
+                "no_current_user_session": "Sign in to see notifications",
                 "failed_to_load_notifications": "Failed to load notifications",
                 "failed_to_mark_notification_as_seen": "Failed to mark notification as seen",
                 "failed_to_delete_notification": "Failed to delete notification",
@@ -4932,7 +4998,6 @@
             },
             "groups": {
                 "header": "Groups",
-                "sort_by": "Sort by:",
                 "own_groups": "Owned Groups",
                 "mutual_groups": "Mutual Groups",
                 "groups": "Groups",
@@ -4945,7 +5010,7 @@
             },
             "worlds": {
                 "header": "Worlds",
-                "sort_by": "Sort by:",
+                "current_occupants": "Players in world now",
                 "sorting": {
                     "name": "Name",
                     "updated": "Updated",
@@ -4963,7 +5028,6 @@
             },
             "avatars": {
                 "header": "Avatars",
-                "sort_by": "Sort by:",
                 "sort_by_name": "Name",
                 "sort_by_update": "Updated",
                 "sort_by_uploaded": "Uploaded",
@@ -5081,8 +5145,6 @@
                 "visibility_hidden": "Hidden",
                 "moderator": "VRChat Team",
                 "muted": "Muted",
-                "order_by": "Order By",
-                "group_by": "Group By",
                 "trust_level": "Trust level",
                 "age_verified": "Age verified",
                 "platform": "Last used platform",
@@ -5098,7 +5160,6 @@
                 "shared_connections_setting_updated": "Shared connections setting updated",
                 "discord_connections_setting_updated": "Discord connections setting updated",
                 "report_sent": "Report sent",
-                "boop_sent": "Boop sent",
                 "profile_details_updated": "Profile details updated",
                 "group_invite_sent": "Group invite sent",
                 "left_group": "Left group",
@@ -5155,9 +5216,6 @@
                 "invite_message_sent": "Invite message sent",
                 "failed_to_send_invite": "Failed to send invite",
                 "invite_request_message_sent": "Invite request message sent",
-                "invite_request_sent": "Invite request sent",
-                "failed_to_request_invite": "Failed to request invite",
-                "failed_to_send_boop": "Failed to send boop",
                 "already_viewing_user": "Already viewing this user",
                 "failed_to_open_discord_profile": "Failed to open Discord profile",
                 "translation_failed": "Translation failed",
@@ -5262,14 +5320,20 @@
                 "future_proofing": "Future Proofing",
                 "labs": "Labs",
                 "cache": "Cache",
-                "restrictions_count_one": "{count} restriction",
-                "restrictions_count_other": "{count} restrictions",
                 "content_horror": "Horror",
                 "content_gore": "Gore",
                 "content_violence": "Violence",
                 "content_adult": "Adult",
                 "content_sex": "Sexual",
-                "pedestals": "Pedestals"
+                "pedestals": "Pedestals",
+                "emoji_disabled": "Emoji disabled",
+                "stickers_disabled": "Stickers disabled",
+                "pedestals_disabled": "Pedestals disabled",
+                "prints_disabled": "Prints disabled",
+                "drones_disabled": "Drones disabled",
+                "props_disabled": "Items disabled",
+                "third_person_view_disabled": "Third-person view disabled",
+                "debug_allowed": "Debugging allowed"
             },
             "actions": {
                 "delete_cache_tooltip": "Delete world from cache",
@@ -5354,7 +5418,18 @@
                 "friends_visited": "Friends Who Visited",
                 "friends_last_visited": "Friends' Last Visit",
                 "persistent_data": "Persistent Data",
-                "cache_size": "Cache Size"
+                "cache_size": "Cache Size",
+                "sections": {
+                    "personal": "You and This World",
+                    "stats": "Audience",
+                    "release": "Release",
+                    "technical": "Technical",
+                    "tags": "Tags & Restrictions"
+                },
+                "favorite_rate": "{rate}% favorite rate",
+                "capacity_value": "Recommended {recommended} · Max {max}",
+                "video_domains_count": "{count} allowed domains",
+                "attributes": "Other attributes"
             },
             "json": {
                 "header": "JSON"
@@ -5498,6 +5573,13 @@
                 "failed_to_update_value": "Failed to update {value}",
                 "value_copied": "{value} copied",
                 "set_value_as_your_vrchat_home_world": "Set {value} as your VRChat home world?"
+            },
+            "rail": {
+                "online": "Online",
+                "favorites": "Favorites",
+                "visits": "Visits",
+                "capacity": "Capacity",
+                "last_visited": "Last visited"
             }
         },
         "avatar": {
@@ -5507,7 +5589,8 @@
                 "fallback": "Fallback",
                 "impostor": "Impostor",
                 "future_proofing": "Future Proofing",
-                "cache": "Cache"
+                "cache": "Cache",
+                "marketplace": "Marketplace"
             },
             "actions": {
                 "delete_cache_tooltip": "Delete avatar from cache",
@@ -5558,7 +5641,13 @@
                 "gallery_move_earlier": "Move earlier",
                 "gallery_move_later": "Move later",
                 "gallery_delete_image": "Delete image",
-                "attributes": "Attributes"
+                "attributes": "Attributes",
+                "sections": {
+                    "personal": "You and This Avatar",
+                    "details": "Details",
+                    "performance": "Performance",
+                    "tags": "Tags"
+                }
             },
             "performance": {
                 "header": "Performance",
@@ -5755,7 +5844,8 @@
                 "no_active_instances": "No active instances",
                 "no_active_instances_description": "No public or group instances are currently listed for this group.",
                 "no_recent_events": "No recent group events",
-                "preview_banner": "Preview {value} banner"
+                "preview_banner": "Preview {value} banner",
+                "open_instances": "{count} instances open now"
             },
             "events": {
                 "header": "Events",
@@ -5949,6 +6039,26 @@
                 "join_state_invite": "Invite Only",
                 "join_state_closed": "Closed",
                 "allow_join_prompt": "Prompt people in group instances to join"
+            },
+            "values": {
+                "privacy": {
+                    "default": "Public",
+                    "private": "Private"
+                },
+                "join_state": {
+                    "open": "Open",
+                    "request": "Request to join",
+                    "invite": "Invite only",
+                    "closed": "Closed"
+                },
+                "membership": {
+                    "member": "Member",
+                    "inactive": "Not a member",
+                    "requested": "Requested",
+                    "invited": "Invited",
+                    "banned": "Banned",
+                    "userblocked": "Blocked"
+                }
             }
         },
         "favorite": {
@@ -6923,7 +7033,9 @@
                 "switch_description": "To switch to {channel}, download and install its latest release.",
                 "download_stable": "Download latest Stable",
                 "download_beta": "Download latest Beta",
-                "no_release": "No release is available in this channel."
+                "no_release": "No release is available in this channel.",
+                "stable_backup_hint": "Beta builds may update the database and other data ahead of stable releases. Back up your data before switching to stable.",
+                "open_backup_tool": "Open backup tool"
             }
         },
         "change_log": {
@@ -7171,7 +7283,7 @@
         },
         "email_otp": {
             "header": "Two-factor Authentication",
-            "description": "Enter a numeric code that was sent to your email",
+            "description": "Enter the code VRChat sent to your email. VRChat sends this email when you sign in from a new device — it’s a normal security check.",
             "resend": "Resend Email",
             "verify": "Verify",
             "input_error": "Invalid Code"
@@ -7311,6 +7423,11 @@
             "preserved_work_database": "Database copy from the failed upgrade",
             "database_upload_warning": "This database may contain private account and activity data. Do not upload it to GitHub.",
             "use_new_database": "Start with new database",
+            "newer_schema_title": "This database is from a newer VRCX-0",
+            "update_to_latest": "Update to latest version",
+            "updating_to_latest": "Updating…",
+            "contact_discord": "Contact us on Discord",
+            "update_opened_download_page": "Couldn't update in the app. The download page has been opened in your browser.",
             "fresh_start_confirm_title": "Start with a new database?",
             "fresh_start_confirm_description": "VRCX-0 will keep the current database and failed upgrade files in a recovery folder, then restart with a new empty database. Settings, local history, and saved account data will not appear in the new database.",
             "fresh_start_restarting": "Archiving the current database and restarting VRCX-0",
@@ -7413,6 +7530,9 @@
             "deleted": "All VRChat cache deleted"
         },
         "gamelog": {
+            "debug_logging_title": "Turn on debug logging",
+            "debug_logging_description": "VRChat debug logging is off. Turn it on in the VRChat quick menu under Settings > Debug > Enable Debug Logging, then rejoin the instance or restart VRChat.",
+            "game_state_update_failed": "Couldn't update the game state",
             "vrchat_must_be_closed": "VRChat needs to be closed before this option can be changed"
         },
         "error": "Error",
@@ -7433,7 +7553,7 @@
         "online_location": "Online in {location}",
         "online": "Online",
         "offline": "Offline",
-        "status_update": "Status: {status} {description}",
+        "status_update": "Changed status to {status} {description}",
         "invite": "Invite to {location} {message}",
         "request_invite": "Invite request {message}",
         "invite_response": "Invite reply {message}",
@@ -7441,7 +7561,7 @@
         "friend_request": "Friend request",
         "friend": "Now friends",
         "unfriend": "No longer friends",
-        "trust_level": "Trust rank: {trustLevel}",
+        "trust_level": "Trust rank is now {trustLevel}",
         "display_name": "Renamed to {displayName}",
         "bio": "Updated bio",
         "sentence": {
@@ -7478,10 +7598,10 @@
         "group_role_updated": "The {role} role was changed",
         "group_queue_ready_title": "Instance Queue Ready",
         "group_instance_opened": "Created a new instance",
-        "group_instance_opened_location": "Created a new instance: {location}",
+        "group_instance_opened_location": "Created a new instance {location}",
         "group_instances_opened": "Created {count} new instances",
         "instance_closed_title": "Instance Closed",
-        "instance_closed_location": "Instance closed: {location}",
+        "instance_closed_location": "{location} closed",
         "event_title": "Event",
         "external_title": "External App",
         "video_play_title": "Video Play",
@@ -7489,7 +7609,7 @@
         "tracker_disconnected": "disconnected",
         "tracker_disconnected_battery": "disconnected · last battery {percent}%",
         "trackers_disconnected": "{count} disconnected",
-        "avatar_change": "Avatar: {avatar}",
+        "avatar_change": "Changed avatar to {avatar}",
         "blocked_player_joined": "Blocked user has joined",
         "blocked_player_left": "Blocked user has left",
         "muted_player_joined": "Muted user has joined",
@@ -7664,6 +7784,28 @@
         "do_not_disturb_turn_off": "Turn off Do Not Disturb",
         "game_isolation": "Game Isolation",
         "game_isolation_active": "Game Isolation is on · Click to turn off",
+        "chatbox_pages": "Pages",
+        "chatbox_open": "Open Chatbox settings",
+        "card": {
+            "click": "Click",
+            "right_click": "Right-click",
+            "on": "On",
+            "off": "Off",
+            "on_click_through": "On · click-through",
+            "turn_on": "Turn on",
+            "turn_off": "Turn off",
+            "chatbox_click": "Turn the Chatbox on or off",
+            "chatbox_right_click": "Pick pages, go AFK or open settings",
+            "do_not_disturb_click": "Pick how long, or turn off",
+            "desktop_widget_right_click": "Pin, click-through and more",
+            "background_mode": "Background Mode",
+            "background_mode_description": "Closes the window and keeps running in the background with about a tenth of the memory. Some pages may reset when you return.",
+            "game_isolation_description": "For when this PC's game is signed in to a different account. Pauses game log, presence and automations tied to the local game.",
+            "game_isolation_click": "Review and turn on",
+            "game_isolation_right_click": "Show details",
+            "proxy_click": "Edit proxy settings",
+            "offline_record_click": "Open recorder settings"
+        },
         "do_not_disturb_failed": "Failed to update Do Not Disturb",
         "world_collection_importing": "Importing world collection ({progress}/{total})",
         "game": "Game",
@@ -7705,7 +7847,6 @@
         "mutual_graph_fetching": "Fetching mutual friends",
         "mutual_graph_progress": "Loading mutual friends",
         "start_background_mode": "Switch to Background Mode",
-        "start_background_mode_tooltip": "Switch to Background Mode",
         "modify_proxy_address": "Modify proxy address",
         "proxy_disabled": "Proxy disabled",
         "proxy_enabled_direct": "Proxy enabled, connecting directly",
@@ -7714,14 +7855,15 @@
         "desktop_widget_off": "Desktop Overlay is off",
         "desktop_widget_on": "Desktop Overlay is on",
         "desktop_widget_click_through": "Desktop Overlay is on (Click-Through)",
-        "desktop_widget_failed": "Failed to update Desktop Overlay",
-        "desktop_widget_menu_hint": "Right-click for more options"
+        "desktop_widget_failed": "Failed to update Desktop Overlay"
     },
     "component": {
         "favorite_action_menu": {
             "toast": {
                 "failed_to_add_favorite": "Failed to add favorite",
                 "failed_to_remove_favorite": "Failed to remove favorite",
+                "move_failed_restored": "Couldn't move it to the new group, so it was put back in its original group.",
+                "move_failed_not_restored": "Couldn't move it to the new group or put it back. It's no longer in your VRChat favorites.",
                 "failed_to_add_local_favorite": "Failed to add local favorite",
                 "failed_to_remove_local_favorite": "Failed to remove local favorite"
             }
@@ -7763,6 +7905,7 @@
             }
         },
         "instance_action_bar": {
+            "join": "Join",
             "toast": {
                 "failed_to_send_self_invite": "Failed to send self-invite",
                 "failed_to_refresh_instance": "Failed to refresh instance",
@@ -7829,8 +7972,6 @@
                 "failed_to_launch_instance": "Failed to launch instance",
                 "failed_to_send_self_invite": "Failed to send self-invite",
                 "failed_to_send_invite": "Failed to send invite",
-                "failed_to_request_invite": "Failed to request invite",
-                "failed_to_send_boop": "Failed to send boop",
                 "failed_to_update_social_status": "Failed to update social status",
                 "failed_to_update_status_description": "Failed to update status description",
                 "failed_to_update_status": "Failed to update status"
@@ -7838,8 +7979,6 @@
             "modal": {
                 "send_invite": "Send invite?",
                 "invite": "Invite",
-                "request_invite": "Request invite?",
-                "request_invite_2": "Request Invite",
                 "send": "Send",
                 "edit_status_description": "Edit status description"
             }
@@ -7956,7 +8095,7 @@
                 "failed_upgrade_description": "The previous database upgrade failed. This database cannot be used until it is repaired manually.",
                 "apply_upgrade_failed": "VRCX-0 failed to apply a local database upgrade",
                 "legacy_migration_restart_failed": "VRCX-0 couldn't restart to migrate your existing VRCX data. You can try again, or skip to continue with the current database.",
-                "newer_schema_requires_newer_app": "This database uses schema version {value}, but this VRCX-0 version only supports up to {value2}. Install the latest VRCX-0 version to open it."
+                "newer_schema_requires_newer_app": "This database has already been opened by a newer version of VRCX-0 (schema version {value}), and this version only supports up to {value2}. Update to the latest version to open it. If it still won't open after updating, contact us on Discord."
             },
             "success": {
                 "database_update_complete": "Database update complete"

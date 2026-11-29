@@ -8,11 +8,11 @@ import type {
     ChatboxStatus,
     ChatboxVariable
 } from '@/platform/tauri/bindings';
+import { chatboxStatusLabelKey } from '@/services/chatboxStatusLabel';
 
 import {
     applyChatboxPreset,
     chatboxCharCount,
-    chatboxStatusLabelKey,
     insertAtCursor,
     moveChatboxLine,
     moveChatboxPage,
@@ -50,6 +50,7 @@ function page(id: string, lines: ChatboxPageLine[] = []): ChatboxPage {
 
 function config(pages: ChatboxPage[]): ChatboxConfig {
     return {
+        enabled: true,
         statusEnabled: true,
         pages,
         afk: { text: '', showDuration: true, autoWhenHeadsetRemoved: true },

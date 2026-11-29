@@ -1,5 +1,6 @@
 import {
     useEffect,
+    useEffectEvent,
     useMemo,
     useState,
     type Dispatch,
@@ -19,6 +20,10 @@ import {
     convertFileUrlToImageUrl,
     openExternalLink
 } from '@/services/entityMediaService';
+import {
+    recordDialogTabLanding,
+    recordDialogTabSwitch
+} from '@/services/telemetry/telemetryDialogTabs';
 import { vrchatWorldUrl } from '@/shared/constants/vrchatWebUrls';
 import { vrcxWorldDeepLink } from '@/shared/constants/vrcxDeepLinks';
 import { parseLocation } from '@/shared/utils/location';
@@ -46,6 +51,7 @@ import {
 import { WorldDialogOverviewSection } from './WorldDialogHeaderSection';
 import {
     buildWorldDialogDisplayInstanceRows,
+    friendOnlyWorldInstanceRows,
     worldDialogInstanceViewer
 } from './worldDialogInstanceRows';
 import { WorldDialogTabPanels } from './WorldDialogTabPanels';
@@ -127,6 +133,7 @@ export interface WorldDialogTabModel {
     previousInstances: WorldPreviousInstances;
     previewUrl: string;
     restrictions: ReturnType<typeof visibleWorldTags>['restrictions'];
+    attributes: ReturnType<typeof visibleWorldTags>['attributes'];
     screenshots: WorldWorldScreenshots;
     screenshotsError: string;
     screenshotsRefreshDisabled: boolean;
@@ -140,7 +147,6 @@ export interface WorldDialogTabModel {
 
 export interface WorldDialogTabCommands {
     onChangeTab: (tab: string) => void;
-    onOpenAuthor: () => void;
     onOpenScreenshot: (path: string) => void;
     onPreviousInstancesChange: Dispatch<SetStateAction<WorldPreviousInstances>>;
     onRefresh: () => void;
@@ -256,7 +262,21 @@ export function WorldDialogTabbedView({
     const [creatorGroupsById, setCreatorGroupsById] = useState<
         Record<string, GroupProfileRecord>
     >({});
-    const instanceRows = useMemo(() => resolveInstanceRows(world), [world]);
+    const listedInstanceRows = useMemo(
+        () => resolveInstanceRows(world),
+        [world]
+    );
+    const instanceRows = useMemo(
+        () => [
+            ...listedInstanceRows,
+            ...friendOnlyWorldInstanceRows({
+                friendsById,
+                instanceRows: listedInstanceRows,
+                world
+            })
+        ],
+        [friendsById, listedInstanceRows, world]
+    );
     const instanceDetailTargets = useMemo(() => {
         const targetsByLocation = new Map<
             string,
@@ -405,7 +425,18 @@ export function WorldDialogTabbedView({
     function changeTab(tab: string) {
         lastWorldDialogTab = resolveWorldDialogTab(tabs, tab);
         setActiveTab(lastWorldDialogTab);
+        recordDialogTabSwitch('world', lastWorldDialogTab);
     }
+
+    const recordWorldTabLanding = useEffectEvent(() => {
+        recordDialogTabLanding('world', resolveWorldDialogTab(tabs, activeTab));
+    });
+
+    useEffect(() => {
+        if (world.id) {
+            recordWorldTabLanding();
+        }
+    }, [world.id]);
 
     useEffect(() => {
         const groupIds = creatorGroupKey
@@ -562,6 +593,7 @@ export function WorldDialogTabbedView({
         previousInstances,
         previewUrl,
         restrictions: visibleTags.restrictions,
+        attributes: visibleTags.attributes,
         screenshots: worldScreenshots,
         screenshotsError: worldScreenshotsError,
         screenshotsStatus: worldScreenshotsStatus,
@@ -574,11 +606,6 @@ export function WorldDialogTabbedView({
     };
     const tabCommands: WorldDialogTabCommands = {
         onChangeTab: changeTab,
-        onOpenAuthor: () =>
-            openUserDialog({
-                userId: world.authorId,
-                title: world.authorName || undefined
-            }),
         onOpenScreenshot,
         onPreviousInstancesChange,
         onRefresh,

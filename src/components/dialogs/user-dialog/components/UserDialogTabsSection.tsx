@@ -195,7 +195,6 @@ export function UserDialogTabsSection({
     } = model;
     const { activeTab, tabCounts = {}, tabs = [] } = root;
     const {
-        bioLinks,
         currentAvatarDisplayName,
         hideUserMemos,
         hideUserNotes,
@@ -214,10 +213,8 @@ export function UserDialogTabsSection({
         visibleHomeLocationTarget
     } = info;
     const { remoteData, remoteErrors, remoteStatus, search } = remote;
-    const tabScrollMemory = useTabScrollMemory(
-        activeTab,
-        String(profile?.id ?? '')
-    );
+    const { containerRef: tabScrollContainerRef, onScrollCapture } =
+        useTabScrollMemory(activeTab, String(profile?.id ?? ''));
     const visitedTabs = useVisitedTabs(activeTab, String(profile?.id ?? ''));
     const {
         filteredMutualFriends,
@@ -306,7 +303,7 @@ export function UserDialogTabsSection({
                 tab.value === 'instance-history'
                     ? formatPreviousInstanceCount(count)
                     : String(count);
-            return Number.isFinite(count) && count >= 0
+            return Number.isFinite(count) && count > 0
                 ? {
                       ...tab,
                       label: (
@@ -340,7 +337,6 @@ export function UserDialogTabsSection({
     };
     const bioSection: UserDialogBioSectionProps = {
         profile,
-        bioLinks,
         onEditBio: isCurrentUser ? onEditSelfProfileDetails : undefined
     };
     const profileLinksSection: UserDialogProfileLinksSectionProps = {
@@ -368,9 +364,9 @@ export function UserDialogTabsSection({
 
     return (
         <div
-            ref={tabScrollMemory.containerRef}
+            ref={tabScrollContainerRef}
             className="contents"
-            onScrollCapture={tabScrollMemory.onScrollCapture}
+            onScrollCapture={onScrollCapture}
         >
             <EntityDialogTabs
                 value={activeTab}
