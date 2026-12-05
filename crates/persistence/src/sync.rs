@@ -24,6 +24,7 @@ use vrcx_0_contracts::{
 };
 
 use crate::database::DatabaseService;
+use crate::feed::{feed_row_recent_duplicate_exists, LIVE_FEED_DUPLICATE_WINDOW_SECS};
 use crate::Error;
 
 pub const META_DEVICE_ID: &str = "sync.deviceId";
@@ -1184,6 +1185,9 @@ pub struct ApplyStats {
     pub skipped_stale: u64,
     pub skipped_pending: u64,
     pub skipped_missing: u64,
+    /// Pulled feed rows dropped because this device already recorded the same
+    /// friend event inside [`LIVE_FEED_DUPLICATE_WINDOW_SECS`].
+    pub skipped_duplicate: u64,
 }
 
 /// Apply one batch of pulled ops (in remote arrival order) and advance the
@@ -1294,6 +1298,7 @@ pub fn apply_pulled_ops(
                 ApplyOutcome::SkippedPending => stats.skipped_pending += 1,
                 ApplyOutcome::SkippedStale => stats.skipped_stale += 1,
                 ApplyOutcome::SkippedMissing => stats.skipped_missing += 1,
+                ApplyOutcome::SkippedDuplicate => stats.skipped_duplicate += 1,
             }
         }
 
@@ -1348,6 +1353,7 @@ enum ApplyOutcome {
     SkippedPending,
     SkippedStale,
     SkippedMissing,
+    SkippedDuplicate,
 }
 
 /// A local pending fact with a newer-or-equal HLC wins without applying.
@@ -1443,6 +1449,90 @@ fn find_rowid(
         .first()
         .and_then(|row| row.first())
         .and_then(Value::as_i64))
+}
+
+/// Identity of one client-stamped event row, read from the pulled payload.
+///
+/// Every synced table whose natural key starts with `created_at` gets a fresh
+/// key on each device — the timestamp is stamped locally — so a second observer
+/// of the same event can only be recognised by content plus a time window. The
+/// columns picked here are the ones both devices must agree on: the *change*
+/// itself, never locally derived `previous_*` values or resolved names (two
+/// observers legitimately disagree on those).
+///
+/// `gamelog_*` is deliberately absent: only the machine running VRChat writes
+/// game-log rows, so there is no second observer to merge.
+fn event_identity_from_row(
+    table: &str,
+    row: &Map<String, Value>,
+) -> Option<Vec<(&'static str, String)>> {
+    let text = |column: &str| row.get(column).and_then(Value::as_str);
+    let is = |suffix: &str| table == suffix || table.ends_with(&format!("_{suffix}"));
+    if is("feed_gps") {
+        return Some(vec![
+            ("user_id", text("user_id")?.to_string()),
+            ("location", text("location")?.to_string()),
+        ]);
+    }
+    if is("feed_online_offline") {
+        return Some(vec![
+            ("user_id", text("user_id")?.to_string()),
+            ("type", text("type")?.to_string()),
+        ]);
+    }
+    if is("feed_status") {
+        return Some(vec![
+            ("user_id", text("user_id")?.to_string()),
+            ("status", text("status").unwrap_or_default().to_string()),
+            (
+                "status_description",
+                text("status_description").unwrap_or_default().to_string(),
+            ),
+        ]);
+    }
+    if is("feed_bio") {
+        return Some(vec![
+            ("user_id", text("user_id")?.to_string()),
+            ("bio", text("bio").unwrap_or_default().to_string()),
+        ]);
+    }
+    if is("feed_avatar") {
+        return Some(vec![
+            ("user_id", text("user_id")?.to_string()),
+            (
+                "current_avatar_image_url",
+                text("current_avatar_image_url")
+                    .unwrap_or_default()
+                    .to_string(),
+            ),
+        ]);
+    }
+    if is("friend_log_history") {
+        // Key columns are (created_at, type, user_id, previous_display_name);
+        // `display_name` is added because a rename and a trust-level change can
+        // otherwise look alike.
+        return Some(vec![
+            ("type", text("type")?.to_string()),
+            ("user_id", text("user_id")?.to_string()),
+            (
+                "display_name",
+                text("display_name").unwrap_or_default().to_string(),
+            ),
+            (
+                "previous_display_name",
+                text("previous_display_name")
+                    .unwrap_or_default()
+                    .to_string(),
+            ),
+        ]);
+    }
+    if is("self_profile_log") {
+        return Some(vec![
+            ("field", text("field")?.to_string()),
+            ("value", text("value").unwrap_or_default().to_string()),
+        ]);
+    }
+    None
 }
 
 fn apply_delete(
@@ -1564,6 +1654,29 @@ fn apply_set(
             )?;
         }
     } else {
+        // Cross-device duplicate guard: two devices observing one friend event
+        // stamp their own `created_at`, so the remote row arrives under a fresh
+        // natural key and would otherwise become a second, unmergeable line in
+        // this device's feed. Content identity plus the same window the live
+        // write path uses is the only thing both sides can agree on.
+        if let Some(identity) = event_identity_from_row(table, payload) {
+            let created_at = payload
+                .get("created_at")
+                .and_then(Value::as_str)
+                .unwrap_or_default();
+            if feed_row_recent_duplicate_exists(
+                tx,
+                table,
+                &identity,
+                created_at,
+                LIVE_FEED_DUPLICATE_WINDOW_SECS,
+            )? {
+                // Keep the local row; record the version so a redelivery of the
+                // same op is a cheap no-op instead of another insert attempt.
+                set_row_version(tx, table, entity_text, &op.hlc, Some(payload))?;
+                return Ok(ApplyOutcome::SkippedDuplicate);
+            }
+        }
         let col_names = payload_columns
             .iter()
             .map(|c| format!("\"{c}\""))
@@ -2220,6 +2333,159 @@ mod tests {
             batch.ops[0].payload.as_ref().unwrap().get("time"),
             Some(&Value::from(3))
         );
+    }
+
+    #[test]
+    fn pulled_feed_row_duplicating_a_local_observation_is_skipped() {
+        let db = test_db("pull-feed-dedupe");
+        crate::realtime::ensure_realtime_tables(&db, "usrtest").unwrap();
+        let handle = install_capture(&db).unwrap();
+        let device = handle.device_id().to_string();
+
+        // This device's own observation.
+        db.execute_non_query(
+            "INSERT INTO usrtest_feed_online_offline
+               (created_at, user_id, display_name, type, location, world_name, time, group_name)
+             VALUES ('2026-03-01T00:00:00Z', 'usr_friend', 'Friend', 'Online', 'wrld_a:1', 'World', 0, '')",
+            &Default::default(),
+        )
+        .unwrap();
+
+        // A peer observed the same friend event two seconds later, so its row
+        // carries a different natural key (`created_at` is client-stamped).
+        let duplicated = SyncOpRecord {
+            op_id: "f1".into(),
+            table: "usrtest_feed_online_offline".into(),
+            entity_key: vec![
+                Value::String("2026-03-01T00:00:02Z".into()),
+                Value::String("usr_friend".into()),
+                Value::String("Online".into()),
+            ],
+            kind: SyncOpKind::Set,
+            payload: Some(Map::from_iter([
+                (
+                    "created_at".to_string(),
+                    Value::String("2026-03-01T00:00:02Z".into()),
+                ),
+                ("user_id".to_string(), Value::String("usr_friend".into())),
+                ("display_name".to_string(), Value::String("Friend".into())),
+                ("type".to_string(), Value::String("Online".into())),
+                ("location".to_string(), Value::String("wrld_a:1".into())),
+                ("world_name".to_string(), Value::String("World".into())),
+                ("time".to_string(), Value::from(0)),
+                ("group_name".to_string(), Value::String(String::new())),
+            ])),
+            hlc: "00000000000001000-00000000-remote1".into(),
+            device: "remote1".into(),
+        };
+        let stats = apply_pulled_ops(&db, &device, std::slice::from_ref(&duplicated), 1).unwrap();
+        assert_eq!(stats.applied, 0, "duplicate must not be inserted");
+        assert_eq!(stats.skipped_duplicate, 1);
+        let rows = db
+            .execute(
+                "SELECT COUNT(*) FROM usrtest_feed_online_offline",
+                &Default::default(),
+            )
+            .unwrap();
+        assert_eq!(rows[0][0].as_i64(), Some(1), "only the local row remains");
+
+        // A genuinely different event for the same friend is still applied.
+        let distinct = SyncOpRecord {
+            op_id: "f2".into(),
+            entity_key: vec![
+                Value::String("2026-03-01T05:00:00Z".into()),
+                Value::String("usr_friend".into()),
+                Value::String("Offline".into()),
+            ],
+            payload: Some(Map::from_iter([
+                (
+                    "created_at".to_string(),
+                    Value::String("2026-03-01T05:00:00Z".into()),
+                ),
+                ("user_id".to_string(), Value::String("usr_friend".into())),
+                ("display_name".to_string(), Value::String("Friend".into())),
+                ("type".to_string(), Value::String("Offline".into())),
+                ("location".to_string(), Value::String("wrld_a:1".into())),
+                ("world_name".to_string(), Value::String("World".into())),
+                ("time".to_string(), Value::from(3600)),
+                ("group_name".to_string(), Value::String(String::new())),
+            ])),
+            ..duplicated.clone()
+        };
+        let stats = apply_pulled_ops(&db, &device, std::slice::from_ref(&distinct), 2).unwrap();
+        assert_eq!(stats.applied, 1);
+        assert_eq!(stats.skipped_duplicate, 0);
+        let rows = db
+            .execute(
+                "SELECT COUNT(*) FROM usrtest_feed_online_offline",
+                &Default::default(),
+            )
+            .unwrap();
+        assert_eq!(rows[0][0].as_i64(), Some(2));
+    }
+
+    #[test]
+    fn pulled_friend_log_history_row_duplicating_a_local_one_is_skipped() {
+        let db = test_db("pull-friend-log-dedupe");
+        crate::realtime::ensure_realtime_tables(&db, "usrtest").unwrap();
+        let handle = install_capture(&db).unwrap();
+        let device = handle.device_id().to_string();
+
+        db.execute_non_query(
+            "INSERT INTO usrtest_friend_log_history
+               (created_at, type, user_id, display_name, previous_display_name,
+                trust_level, previous_trust_level, friend_number)
+             VALUES ('2026-03-02T00:00:00Z', 'DisplayName', 'usr_friend', 'New Name',
+                     'Old Name', '', '', 1)",
+            &Default::default(),
+        )
+        .unwrap();
+
+        // Same rename seen by the peer three seconds later: the natural key
+        // starts with its own `created_at`, so the row arrives as a new key.
+        let duplicated = SyncOpRecord {
+            op_id: "h1".into(),
+            table: "usrtest_friend_log_history".into(),
+            entity_key: vec![
+                Value::String("2026-03-02T00:00:03Z".into()),
+                Value::String("DisplayName".into()),
+                Value::String("usr_friend".into()),
+                Value::String("Old Name".into()),
+            ],
+            kind: SyncOpKind::Set,
+            payload: Some(Map::from_iter([
+                (
+                    "created_at".to_string(),
+                    Value::String("2026-03-02T00:00:03Z".into()),
+                ),
+                ("type".to_string(), Value::String("DisplayName".into())),
+                ("user_id".to_string(), Value::String("usr_friend".into())),
+                ("display_name".to_string(), Value::String("New Name".into())),
+                (
+                    "previous_display_name".to_string(),
+                    Value::String("Old Name".into()),
+                ),
+                ("trust_level".to_string(), Value::String(String::new())),
+                (
+                    "previous_trust_level".to_string(),
+                    Value::String(String::new()),
+                ),
+                ("friend_number".to_string(), Value::from(1)),
+            ])),
+            hlc: "00000000000002000-00000000-remote1".into(),
+            device: "remote1".into(),
+        };
+
+        let stats = apply_pulled_ops(&db, &device, std::slice::from_ref(&duplicated), 1).unwrap();
+        assert_eq!(stats.applied, 0);
+        assert_eq!(stats.skipped_duplicate, 1);
+        let rows = db
+            .execute(
+                "SELECT COUNT(*) FROM usrtest_friend_log_history",
+                &Default::default(),
+            )
+            .unwrap();
+        assert_eq!(rows[0][0].as_i64(), Some(1), "one row per rename");
     }
 
     #[test]

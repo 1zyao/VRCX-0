@@ -155,6 +155,13 @@ fn feed_identity_columns(
     })
 }
 
+/// Live-feed de-duplication window (seconds).
+///
+/// Deliberately shorter than the backfill window: a handover duplicate is
+/// observed within seconds, and a longer window risks swallowing two genuinely
+/// different events that look alike.
+pub(crate) const LIVE_FEED_DUPLICATE_WINDOW_SECS: i64 = 60;
+
 /// Whether a row with this event's full content already exists within `window_secs`.
 ///
 /// Used by the live write path: during a collector handover both devices can
@@ -172,18 +179,43 @@ pub(crate) fn feed_recent_duplicate_exists(
     let Some((table, columns)) = feed_identity_columns(entry) else {
         return Ok(false);
     };
+    feed_row_recent_duplicate_exists(
+        tx,
+        &format!("{user_prefix}_{table}"),
+        &columns,
+        entry.created_at(),
+        window_secs,
+    )
+}
+
+/// Row-level form of the live duplicate guard.
+///
+/// `table` is the physical table name (with the account prefix). Two devices
+/// that both observed one friend event stamp their own `created_at`, so the row
+/// can only be recognised by content plus a time window — and only this shape of
+/// query can run on both the live write path and the sync pull path.
+pub(crate) fn feed_row_recent_duplicate_exists(
+    tx: &DatabaseWriteTransaction<'_>,
+    table: &str,
+    identity: &[(&'static str, String)],
+    created_at: &str,
+    window_secs: i64,
+) -> Result<bool, Error> {
+    if created_at.trim().is_empty() {
+        return Ok(false);
+    }
     let mut params = ParamsBuilder::new();
-    let mut clauses = Vec::with_capacity(columns.len() + 1);
-    for (name, value) in &columns {
+    let mut clauses = Vec::with_capacity(identity.len() + 2);
+    for (name, value) in identity {
         clauses.push(format!("{name} = @{name}"));
         params = params.set(name, value.clone());
     }
     params = params
-        .set("created_at", entry.created_at().to_string())
+        .set("created_at", created_at.to_string())
         .set("window", window_secs);
     let rows = tx.execute(
         &format!(
-            "SELECT id FROM {user_prefix}_{table} WHERE {} AND ABS(julianday(created_at) - julianday(@created_at)) * 86400 <= @window LIMIT 1",
+            "SELECT id FROM {table} WHERE {} AND ABS(julianday(created_at) - julianday(@created_at)) * 86400 <= @window LIMIT 1",
             clauses.join(" AND ")
         ),
         &params.build(),
