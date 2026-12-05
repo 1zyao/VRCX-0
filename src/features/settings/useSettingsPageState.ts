@@ -9,6 +9,7 @@ import {
     setAppLanguagePreference,
     setDataTableStripedPreference,
     setNotificationLayoutPreference,
+    setProfileBioScanMinAgeMinutesPreference,
     setRecentActionCooldownEnabledPreference,
     setRecentActionCooldownMinutesPreference,
     setShowNewDashboardButtonPreference,
@@ -340,6 +341,14 @@ export function useSettingsPageState() {
         ]
     );
 
+    function normalizeProfileBioScanMinAgeMinutes(value: string) {
+        const parsed = Number.parseInt(value, 10);
+        if (!Number.isFinite(parsed)) {
+            return 720;
+        }
+        return Math.min(MINUTES_PER_DAY, Math.max(5, parsed));
+    }
+
     function normalizeRecentActionCooldownMinutes(value: string) {
         const parsed = Number.parseInt(value, 10);
         if (!Number.isFinite(parsed)) {
@@ -418,6 +427,7 @@ export function useSettingsPageState() {
         localFavoriteFriendGroupOptions,
         localFavoriteFriendsGroups,
         migrateLegacyVrcxData,
+        normalizeProfileBioScanMinAgeMinutes,
         normalizeRecentActionCooldownMinutes,
         notificationTtsTest,
         notificationTtsTestVisible,
@@ -496,6 +506,7 @@ export function useSettingsPageState() {
         setPurgeDialogOpen,
         setProxyEnabledPreference: saveProxyEnabledPreference,
         setPurgePeriod,
+        setProfileBioScanMinAgeMinutesPreference,
         setRecentActionCooldownEnabledPreference,
         setRecentActionCooldownMinutesPreference,
         setSaveInstanceEmojiPreference,
