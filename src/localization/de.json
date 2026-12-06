@@ -3171,9 +3171,10 @@
                     "header": "Bios von Freunden",
                     "keep_up_to_date": "Bios von Freunden aktuell halten",
                     "description": "Ruft regelmäßig die öffentlichen Bios von Freunden ab und zeigt Änderungen im Feed. Aktualisierungen können sich verzögern, und einzelne Änderungen können unbemerkt bleiben.",
-                    "min_age": "Prüfintervall",
+                    "min_age": "Intervall für erneute Prüfung",
                     "min_age_description": "Wartezeit, bevor die Bio desselben Freundes erneut geprüft wird. Gilt nur bei aktivierter automatischer Aktualisierung.",
-                    "min_age_unit": "Min."
+                    "min_age_unit": "Min.",
+                    "min_age_effective": "Tatsächlich {minutes} Min. (Freunde: {friends}, ein Durchlauf dauert ca. {pass} Min.)"
                 },
                 "hidden_feed": {
                     "header": "Im Feed ausgeblendete Freunde",
