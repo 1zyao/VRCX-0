@@ -21,6 +21,7 @@ import {
 } from '@/lib/useKnownUserOptions';
 import { userImage } from '@/services/entityMediaService';
 import { MINUTES_PER_DAY } from '@/shared/constants/time';
+import { useFriendRosterStore } from '@/state/friendRosterStore';
 import { usePreferencesStore } from '@/state/preferencesStore';
 import { useRuntimeStore } from '@/state/runtimeStore';
 import { HintTooltip } from '@/ui/hint-tooltip';
@@ -45,6 +46,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/ui/shadcn/popover';
 import { ScrollArea } from '@/ui/shadcn/scroll-area';
 import { Switch } from '@/ui/shadcn/switch';
 
+import { profileBioScanWindow } from '../../profileBioScanWindow';
 import { SETTINGS_DEFAULT_VALUES } from '../../settingsFieldState';
 import { useSettingsPageSection } from '../../SettingsPageStateContext';
 import { Field } from '../SettingsField';
@@ -98,6 +100,16 @@ export function SettingsSocialTab() {
     const currentUserId = useRuntimeStore((state) => state.auth.currentUserId);
     const currentEndpoint = useRuntimeStore(
         (state) => state.auth.currentUserEndpoint
+    );
+    // The scanner walks one friend per interval, so a roster that needs longer
+    // than the configured interval decides the real cadence - show that instead
+    // of letting the field imply a speed it cannot deliver.
+    const friendCount = useFriendRosterStore(
+        (state) => Object.keys(state.friendsById || {}).length
+    );
+    const bioScanWindow = profileBioScanWindow(
+        Number.parseInt(String(prefs.profileBioScanMinAgeMinutes), 10),
+        friendCount
     );
     const [hiddenUserPickerOpen, setHiddenUserPickerOpen] = useState(false);
     const [hiddenUserSearch, setHiddenUserSearch] = useState('');
@@ -284,21 +296,39 @@ export function SettingsSocialTab() {
                         'view.settings.social.friend_bios.min_age_description'
                     )}
                 >
-                    <div className="flex items-center justify-end gap-2">
-                        <Input
-                            value={prefs.profileBioScanMinAgeMinutes}
-                            onChange={(event) =>
-                                onProfileBioScanMinAgeChange(event.target.value)
-                            }
-                            onBlur={(event) =>
-                                onProfileBioScanMinAgeBlur(event.target.value)
-                            }
-                            inputMode="numeric"
-                            className="w-20"
-                        />
-                        <span className="text-muted-foreground text-sm">
-                            {t('view.settings.social.friend_bios.min_age_unit')}
-                        </span>
+                    <div className="flex flex-col items-end gap-1">
+                        <div className="flex items-center gap-2">
+                            <Input
+                                value={prefs.profileBioScanMinAgeMinutes}
+                                onChange={(event) =>
+                                    onProfileBioScanMinAgeChange(
+                                        event.target.value
+                                    )
+                                }
+                                onBlur={(event) =>
+                                    onProfileBioScanMinAgeBlur(
+                                        event.target.value
+                                    )
+                                }
+                                inputMode="numeric"
+                                className="w-20"
+                            />
+                            <span className="text-muted-foreground text-sm">
+                                {t(
+                                    'view.settings.social.friend_bios.min_age_unit'
+                                )}
+                            </span>
+                        </div>
+                        <p className="text-muted-foreground max-w-64 text-right text-xs">
+                            {t(
+                                'view.settings.social.friend_bios.min_age_effective',
+                                {
+                                    minutes: bioScanWindow.effectiveMinutes,
+                                    friends: friendCount,
+                                    pass: bioScanWindow.passMinutes
+                                }
+                            )}
+                        </p>
                     </div>
                 </Field>
             </SettingsCard>
