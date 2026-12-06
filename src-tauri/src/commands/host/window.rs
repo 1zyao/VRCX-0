@@ -2,6 +2,7 @@
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, OnceLock};
+use std::time::Duration;
 
 use tauri::{AppHandle, State};
 use tauri_plugin_autostart::ManagerExt as _;
@@ -143,7 +144,7 @@ pub(crate) fn request_application_exit(app_handle: &AppHandle) {
 
     crate::bootstrap::sidebar_auto_hide::park(app_handle, true);
 
-    request_application_exit_with(
+    let started = request_application_exit_with(
         &APPLICATION_EXIT_STARTED,
         || {
             if let Some(window) = app_handle.get_webview_window("main") {
@@ -169,6 +170,37 @@ pub(crate) fn request_application_exit(app_handle: &AppHandle) {
             }
         },
     );
+    if started {
+        arm_exit_watchdog(app_handle);
+    }
+}
+
+/// How long the graceful exit may take before the process is forced down.
+const EXIT_WATCHDOG_TIMEOUT: Duration = Duration::from_secs(20);
+
+/// Forces the process down when the graceful exit never finishes.
+///
+/// [`request_application_exit_with`] admits only the first request, and the
+/// shutdown it starts awaits network work (telemetry flush, collector resign,
+/// feed-logger leave) before it can reach `app.exit`. A peer that never answers
+/// keeps that worker alive, and because the toggle stays set the window then
+/// stays impossible to close for the rest of the process lifetime - the user is
+/// left with a client only the task manager can kill.
+fn arm_exit_watchdog(app_handle: &AppHandle) {
+    let watchdog_app = app_handle.clone();
+    if let Err(error) = std::thread::Builder::new()
+        .name("vrcx-0-exit-watchdog".into())
+        .spawn(move || {
+            std::thread::sleep(EXIT_WATCHDOG_TIMEOUT);
+            tracing::warn!(
+                timeout_secs = EXIT_WATCHDOG_TIMEOUT.as_secs(),
+                "graceful exit did not finish in time; forcing the process down"
+            );
+            watchdog_app.exit(0);
+        })
+    {
+        tracing::warn!(error = %error, "failed to spawn the exit watchdog");
+    }
 }
 
 fn finish_application_exit(app_handle: &AppHandle) {
