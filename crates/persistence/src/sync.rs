@@ -2496,6 +2496,97 @@ mod tests {
     }
 
     #[test]
+    fn pulled_sealed_config_op_never_replaces_the_local_credentials() {
+        let db = test_db("pull-sealed-config");
+        db.execute_non_query(
+            "CREATE TABLE configs (key TEXT PRIMARY KEY, value TEXT)",
+            &Default::default(),
+        )
+        .unwrap();
+        let handle = install_capture(&db).unwrap();
+        let device = handle.device_id().to_string();
+        let seed = |key: &str, value: &str| {
+            db.execute_non_query(
+                &format!(
+                    "INSERT INTO configs (key, value) VALUES ('{key}', '{value}') ON CONFLICT(key) DO UPDATE SET value = excluded.value"
+                ),
+                &Default::default(),
+            )
+            .unwrap();
+        };
+        let read = |key: &str| {
+            db.execute(
+                &format!("SELECT value FROM configs WHERE key = '{key}'"),
+                &Default::default(),
+            )
+            .unwrap()
+            .first()
+            .and_then(|row| row.first())
+            .and_then(Value::as_str)
+            .map(str::to_string)
+        };
+        let op = |value: &str, hlc: &str, op_id: &str| SyncOpRecord {
+            op_id: op_id.into(),
+            table: "configs".into(),
+            entity_key: vec![Value::String("config:theme".into())],
+            kind: SyncOpKind::Set,
+            payload: Some(Map::from_iter([
+                ("key".to_string(), Value::String("config:theme".into())),
+                ("value".to_string(), Value::String(value.into())),
+            ])),
+            hlc: format!("{hlc}-00000000-remote1"),
+            device: "remote1".into(),
+        };
+        seed("config:theme", "local");
+        // Drain the capture echo of the local seed so only the pulled op counts:
+        // a pending local fact would legitimately win over the synthetic ops.
+        if let Some(batch) = outbox_take(&db, &handle, 100).unwrap() {
+            outbox_trim_pushed(&db, batch.max_seq).unwrap();
+        }
+
+        // Sealed material wrapped in JSON must not be able to overwrite a local
+        // value - that is how a machine-bound credential blob once travelled.
+        let stats = apply_pulled_ops(
+            &db,
+            &device,
+            &[op(
+                "{\"usr_x\":{\"loginParams\":{\"password\":\"enc1:AAAA\"}}}",
+                // Ahead of the local row version the seed created, so only the
+                // sealed-value rule can explain a skip.
+                "00001900000002000",
+                "sealed",
+            )],
+            1,
+        )
+        .unwrap();
+        assert_eq!(stats.applied, 0, "sealed value must be refused");
+        assert_eq!(stats.skipped_missing, 1);
+        assert_eq!(read("config:theme").as_deref(), Some("local"));
+
+        // Positive control: an ordinary value still applies.
+        let stats = apply_pulled_ops(
+            &db,
+            &device,
+            &[op("remote", "00001900000003000", "plain")],
+            2,
+        )
+        .unwrap();
+        assert_eq!(
+            (
+                stats.applied,
+                stats.skipped_pending,
+                stats.skipped_stale,
+                stats.skipped_missing,
+                stats.skipped_self,
+                stats.skipped_duplicate
+            ),
+            (1, 0, 0, 0, 0, 0),
+            "an ordinary config value must still apply"
+        );
+        assert_eq!(read("config:theme").as_deref(), Some("remote"));
+    }
+
+    #[test]
     fn pull_apply_is_idempotent_and_echo_free() {
         let db = test_db("pull-apply");
         setup_gamelog(&db);
