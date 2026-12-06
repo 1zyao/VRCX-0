@@ -23,6 +23,7 @@ struct MemoryProfileBioStore {
     candidates: Mutex<Vec<String>>,
     self_bios: Mutex<Vec<(String, String, String)>>,
     checked_before: Mutex<Option<String>>,
+    friends: Mutex<u64>,
 }
 
 impl ProfileBioStore for MemoryProfileBioStore {
@@ -65,6 +66,10 @@ impl ProfileBioStore for MemoryProfileBioStore {
             observed_at.to_string(),
         ));
         Ok(())
+    }
+
+    fn friend_count(&self, _owner: &OwnerId) -> Result<u64> {
+        Ok(*self.friends.lock().unwrap())
     }
 }
 
@@ -447,12 +452,53 @@ async fn scan_uses_the_configured_staleness_threshold() -> Result<()> {
             scan_next_profile_bio(&deps, now).await?,
             ProfileBioScanOutcome::Idle
         );
-        let expected = iso_millis(now - chrono::Duration::minutes(expected_minutes));
+        let expected = iso_millis(
+            now - chrono::Duration::minutes(expected_minutes) - chrono::Duration::minutes(5),
+        );
         assert_eq!(
             store.checked_before.lock().unwrap().as_deref(),
             Some(expected.as_str()),
-            "staleness threshold must follow the configured min_age"
+            "staleness threshold must follow the configured min_age plus the idle slack"
         );
     }
+    Ok(())
+}
+
+/// A roster larger than the configured interval can be walked inside one
+/// interval must widen the threshold, or the scanner would never idle: it would
+/// go straight from the last friend of one pass back to the first of the next.
+#[tokio::test]
+async fn scan_floors_the_threshold_at_one_pass_over_the_roster() -> Result<()> {
+    let (_dir, runtime, owner) = runtime_with_friend("profile-bio-roster-floor")?;
+    let store = MemoryProfileBioStore::default();
+    *store.friends.lock().unwrap() = 3_000;
+    let remote = ScriptedRequestPort {
+        responses: ScriptedResults::new([]),
+        requests: CallRecorder::default(),
+    };
+    let pacer = ProfileBioScanPacer::default();
+    let now = at("2026-09-18T12:00:00Z");
+    let deps = ProfileBioScanDeps {
+        store: &store,
+        remote: &remote,
+        realtime: runtime.runtime(),
+        pacer: &pacer,
+        owner: owner.clone(),
+        endpoint: "https://api.vrchat.cloud/api/1".to_string(),
+        // The most aggressive value the settings allow.
+        min_age: Duration::from_secs(5 * 60),
+    };
+
+    assert_eq!(
+        scan_next_profile_bio(&deps, now).await?,
+        ProfileBioScanOutcome::Idle
+    );
+    // 3000 friends x 3s per request = 150 minutes, plus the fixed 5 minute gap.
+    let expected = iso_millis(now - chrono::Duration::minutes(155));
+    assert_eq!(
+        store.checked_before.lock().unwrap().as_deref(),
+        Some(expected.as_str()),
+        "3000 friends must floor the threshold at one full pass plus the idle gap"
+    );
     Ok(())
 }

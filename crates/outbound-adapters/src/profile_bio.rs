@@ -41,6 +41,10 @@ impl ProfileBioStore for LocalProfileBioStore {
             .map_err(crate::Error::from)
     }
 
+    fn friend_count(&self, owner: &OwnerId) -> Result<u64> {
+        profile_bio::profile_bio_friend_count(&self.db, owner).map_err(crate::Error::from)
+    }
+
     fn observe_self_bio(&self, owner: &OwnerId, bio: &str, observed_at: &str) -> Result<()> {
         realtime::write_realtime_batch(
             &self.db,

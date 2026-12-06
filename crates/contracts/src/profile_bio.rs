@@ -37,6 +37,27 @@ pub fn profile_bio_min_age_from_minutes(raw: Option<&str>) -> Duration {
     Duration::from_secs(minutes * 60)
 }
 
+/// Idle gap always added on top of the effective threshold.
+pub const PROFILE_BIO_SCAN_MIN_AGE_SLACK: Duration = Duration::from_secs(5 * 60);
+
+/// Staleness threshold actually used for one scan cycle.
+///
+/// A full pass costs [`PROFILE_BIO_SCAN_INTERVAL`] per friend, so a threshold
+/// shorter than one pass leaves every friend stale again before the pass ends:
+/// the scanner would never idle and would sit at its full request pace forever.
+/// That is exactly the traffic shape this setting must not be able to create,
+/// and it is where a large roster turns "check more often" into "no effect at
+/// all". Taking the pass duration as the floor keeps the setting meaningful for
+/// short rosters and pins long ones to one pass per cycle, while
+/// [`PROFILE_BIO_SCAN_MIN_AGE_SLACK`] guarantees the idle gap between passes.
+pub fn profile_bio_effective_min_age(configured: Duration, friend_count: u64) -> Duration {
+    let pass =
+        PROFILE_BIO_SCAN_INTERVAL.saturating_mul(friend_count.min(u64::from(u32::MAX)) as u32);
+    configured
+        .max(pass)
+        .saturating_add(PROFILE_BIO_SCAN_MIN_AGE_SLACK)
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct ProfileBioRecord {
     pub bio: String,
@@ -121,6 +142,32 @@ mod tests {
             PROFILE_BIO_SCAN_MIN_AGE,
             Duration::from_secs(PROFILE_BIO_SCAN_MIN_AGE_MINUTES_DEFAULT * 60),
             "the recorder fallback must match the desktop default"
+        );
+    }
+
+    #[test]
+    fn effective_min_age_never_drops_below_one_pass_plus_the_slack() {
+        // One pass over the roster is what a threshold has to outlast, otherwise
+        // the scanner never idles.
+        assert_eq!(
+            profile_bio_effective_min_age(Duration::from_secs(5 * 60), 3_000),
+            Duration::from_secs(3_000 * 3 + 5 * 60),
+            "3000 friends: the pass duration (150 min) wins over a 5 minute setting"
+        );
+        assert_eq!(
+            profile_bio_effective_min_age(Duration::from_secs(5 * 60), 300),
+            Duration::from_secs(300 * 3 + 5 * 60),
+            "300 friends: the 15 minute pass still wins"
+        );
+        assert_eq!(
+            profile_bio_effective_min_age(Duration::from_secs(12 * 60 * 60), 3_000),
+            Duration::from_secs(12 * 60 * 60 + 5 * 60),
+            "a setting longer than one pass is kept and only gains the idle gap"
+        );
+        assert_eq!(
+            profile_bio_effective_min_age(Duration::from_secs(5 * 60), 0),
+            Duration::from_secs(5 * 60 + 5 * 60),
+            "an empty roster costs no pass time"
         );
     }
 }

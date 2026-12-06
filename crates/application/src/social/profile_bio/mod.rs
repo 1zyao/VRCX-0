@@ -6,10 +6,11 @@ use vrcx_0_application_core::Result;
 use vrcx_0_application_realtime::RealtimeHostRuntime;
 use vrcx_0_contracts::feed_live::FeedLiveEntry;
 pub use vrcx_0_contracts::profile_bio::{
-    profile_bio_min_age_from_minutes, ProfileBioObservation, ProfileBioRecord,
-    PROFILE_BIO_SCAN_INTERVAL, PROFILE_BIO_SCAN_MIN_AGE, PROFILE_BIO_SCAN_MIN_AGE_CONFIG_KEY,
-    PROFILE_BIO_SCAN_MIN_AGE_MINUTES_DEFAULT, PROFILE_BIO_SCAN_MIN_AGE_MINUTES_MAX,
-    PROFILE_BIO_SCAN_MIN_AGE_MINUTES_MIN, PROFILE_BIO_SCAN_PAUSE,
+    profile_bio_effective_min_age, profile_bio_min_age_from_minutes, ProfileBioObservation,
+    ProfileBioRecord, PROFILE_BIO_SCAN_INTERVAL, PROFILE_BIO_SCAN_MIN_AGE,
+    PROFILE_BIO_SCAN_MIN_AGE_CONFIG_KEY, PROFILE_BIO_SCAN_MIN_AGE_MINUTES_DEFAULT,
+    PROFILE_BIO_SCAN_MIN_AGE_MINUTES_MAX, PROFILE_BIO_SCAN_MIN_AGE_MINUTES_MIN,
+    PROFILE_BIO_SCAN_PAUSE,
 };
 use vrcx_0_contracts::vrchat_api::{
     classify_vrchat_response, VrchatJsonResponse, VrchatResponse, VrchatResponseClass, VrchatScope,
@@ -29,6 +30,9 @@ pub trait ProfileBioStore: Send + Sync {
     fn record(&self, owner: &OwnerId, user_id: &str, record: &ProfileBioRecord) -> Result<()>;
     fn mark_checked(&self, owner: &OwnerId, user_id: &str, checked_at: &str) -> Result<()>;
     fn next_stale_friend(&self, owner: &OwnerId, checked_before: &str) -> Result<Option<String>>;
+    /// Size of the friend roster, used to floor the staleness threshold at one
+    /// full pass.
+    fn friend_count(&self, owner: &OwnerId) -> Result<u64>;
     fn observe_self_bio(&self, owner: &OwnerId, bio: &str, observed_at: &str) -> Result<()>;
 }
 
@@ -169,7 +173,9 @@ pub async fn scan_next_profile_bio(
     if deps.pacer.is_paused(now) {
         return Ok(ProfileBioScanOutcome::Paused);
     }
-    let checked_before = iso_millis(now - deps.min_age);
+    let checked_before = iso_millis(
+        now - profile_bio_effective_min_age(deps.min_age, deps.store.friend_count(&deps.owner)?),
+    );
     let Some(user_id) = deps.store.next_stale_friend(&deps.owner, &checked_before)? else {
         deps.pacer.pause(now);
         return Ok(ProfileBioScanOutcome::Idle);

@@ -134,6 +134,26 @@ pub fn profile_bio_next_stale_friend(
         .filter(|user_id| !user_id.is_empty()))
 }
 
+/// Size of the friend roster the scanner walks, used to floor its staleness
+/// threshold at one full pass.
+pub fn profile_bio_friend_count(
+    db: &DatabaseService,
+    owner_user_id: &OwnerId,
+) -> Result<u64, Error> {
+    let user_prefix = ensure_profile_bio_table(db, owner_user_id)?;
+    ensure_realtime_tables(db, &user_prefix)?;
+    Ok(db
+        .execute(
+            &format!("SELECT COUNT(*) FROM {user_prefix}_friend_log_current"),
+            &Default::default(),
+        )?
+        .first()
+        .map(|row| row_string(row, 0))
+        .and_then(|count| count.parse::<i64>().ok())
+        .unwrap_or(0)
+        .max(0) as u64)
+}
+
 pub fn profile_bio_checked_at_list(
     db: &DatabaseService,
     owner_user_id: &OwnerId,
