@@ -197,7 +197,7 @@ fn configs_when_clause(old: bool) -> String {
         .collect::<Vec<_>>();
     excluded.sort();
     format!(
-        "WHEN {row}.\"key\" NOT IN ({}) AND {row}.\"value\" NOT LIKE 'enc1:%'",
+        "WHEN {row}.\"key\" NOT IN ({}) AND {row}.\"value\" NOT LIKE '%enc1:%'",
         excluded.join(", ")
     )
 }
@@ -1986,10 +1986,19 @@ pub fn config_row_is_syncable(columns: &[String], row: &[Value]) -> bool {
         return false;
     }
     // Sealed values are encrypted with a machine-bound key: useless elsewhere.
-    !matches!(
-        column("value").and_then(Value::as_str),
-        Some(value) if value.starts_with("enc1:")
-    )
+    !column("value")
+        .and_then(Value::as_str)
+        .is_some_and(config_value_is_sealed)
+}
+
+/// Whether a stored config value holds sealed (`enc1:`) material.
+///
+/// The check has to look *inside* the value, not just at its prefix: a sealed
+/// secret can be wrapped in JSON (the saved-credentials blob nests one sealed
+/// field per account), and a prefix-only test once let exactly that shape reach
+/// another machine, where it could never be decrypted.
+fn config_value_is_sealed(value: &str) -> bool {
+    value.contains("enc1:")
 }
 
 fn config_op_is_syncable(op: &SyncOpRecord) -> bool {
@@ -2001,13 +2010,11 @@ fn config_op_is_syncable(op: &SyncOpRecord) -> bool {
     if !vrcx_0_contracts::is_config_key_syncable(&key.to_ascii_lowercase()) {
         return false;
     }
-    !matches!(
-        op.payload
-            .as_ref()
-            .and_then(|payload| payload.get("value"))
-            .and_then(serde_json::Value::as_str),
-        Some(value) if value.starts_with("enc1:")
-    )
+    !op.payload
+        .as_ref()
+        .and_then(|payload| payload.get("value"))
+        .and_then(serde_json::Value::as_str)
+        .is_some_and(config_value_is_sealed)
 }
 
 /// Entity key of one row, in descriptor column order. Serializing this matches
@@ -2763,12 +2770,40 @@ mod tests {
             &Default::default(),
         )
         .unwrap();
+        // Same sealed material, but wrapped in the JSON the app actually writes
+        // for saved credentials. The key here is deliberately not on the
+        // exclusion list, so only the value check can stop it.
+        db.execute_non_query(
+            "INSERT INTO configs (key, value) VALUES ('config:wrapped', '{\"usr_x\":{\"loginParams\":{\"password\":\"enc1:AAAA\"}}}')",
+            &Default::default(),
+        )
+        .unwrap();
         let batch = outbox_take(&db, &handle, 10).unwrap().unwrap();
         assert_eq!(batch.ops.len(), 1);
         assert_eq!(
             batch.ops[0].payload.as_ref().unwrap().get("key"),
             Some(&Value::String("config:theme".into()))
         );
+    }
+
+    #[test]
+    fn nested_sealed_config_values_are_not_syncable() {
+        let columns = vec!["key".to_string(), "value".to_string()];
+        let row =
+            |key: &str, value: &str| vec![Value::String(key.into()), Value::String(value.into())];
+
+        assert!(config_row_is_syncable(
+            &columns,
+            &row("config:theme", "dark")
+        ));
+        assert!(!config_row_is_syncable(
+            &columns,
+            &row("config:wrapped", "{\"usr_x\":{\"password\":\"enc1:AAAA\"}}")
+        ));
+        assert!(!config_row_is_syncable(
+            &columns,
+            &row("config:wrapped", "enc1:AAAA")
+        ));
     }
 
     #[test]
