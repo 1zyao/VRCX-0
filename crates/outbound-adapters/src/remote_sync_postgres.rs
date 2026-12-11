@@ -197,7 +197,10 @@ impl PostgresSyncStore {
 }
 
 fn make_tls_connector(verify: bool) -> SyncStoreResult<tokio_postgres_rustls::MakeRustlsConnect> {
-    let provider = Arc::new(rustls::crypto::ring::default_provider());
+    // aws-lc-rs is the provider the rest of the app installs as its default
+    // (`init_tls_crypto_provider`), and `ring`'s provider is deprecated as of
+    // rustls 0.23.23 because it cannot do post-quantum key exchange.
+    let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
     let builder = rustls::ClientConfig::builder_with_provider(provider.clone())
         .with_safe_default_protocol_versions()
         .map_err(|error| SyncStoreError::Other(format!("TLS setup failed: {error}")))?;
