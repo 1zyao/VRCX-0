@@ -4,9 +4,6 @@
         "dashboard_description": "Füge die Ansichten hinzu, die du oft brauchst, damit alles Wichtige an einem Ort bereitsteht.",
         "theme_catalog_title": "Zurzeit sind keine Themes verfügbar",
         "theme_catalog_description": "Community-Themes erscheinen hier, sobald der Katalog verfügbar ist.",
-        "installed_themes_title": "Noch keine Community-Themes installiert",
-        "installed_themes_description": "Durchsuche den Katalog und installiere ein Theme, um VRCX-0 einen neuen Look zu geben.",
-        "browse_themes": "Themes entdecken",
         "app_launcher_title": "Lege fest, was mit VRChat startet",
         "app_launcher_description": "Füge eine App oder Verknüpfung hinzu und lege fest, wann sie geöffnet werden soll.",
         "app_launcher_selection_title": "App oder Verknüpfung auswählen",
@@ -67,7 +64,7 @@
         "prints_description": "Prints, die du in VRChat erstellst, erscheinen hier.",
         "world_screenshots_description": "Screenshots, die du in dieser Welt aufnimmst, erscheinen hier.",
         "schedule_rules_title": "Noch keine Zeitregeln",
-        "schedule_rules_description": "Füge Zeitregeln hinzu, die deinen Status oder Statustext automatisch ändern.",
+        "schedule_rules_description": "Füge Zeitregeln hinzu, die deinen Status, Statustext oder deine Pronomen automatisch ändern.",
         "context_rules_title": "Noch keine Instanzregeln",
         "context_rules_description": "Füge Regeln hinzu, die deinen Status passend zur Instanz, Welt oder zu anwesenden Freunden ändern."
     },
@@ -632,7 +629,8 @@
             "two_factor": "die erneute Anmeldung einen Zwei-Faktor-Code braucht",
             "storage_failed": "Er kann keine Aufzeichnungen speichern, etwa weil der Datenträger voll ist",
             "recovered": "er nach einem Problem wieder aufzeichnet",
-            "records_dropped": "noch nicht ergänzte Aufzeichnungen wegen des Speicherlimits gelöscht wurden"
+            "records_dropped": "noch nicht ergänzte Aufzeichnungen wegen des Speicherlimits gelöscht wurden",
+            "update_available": "eine neuere Rekorder-Version verfügbar ist"
         },
         "webhook_format_text": "Klartext",
         "webhook_url": "Webhook-URL",
@@ -659,6 +657,13 @@
             "totp": "Authenticator-App",
             "otp": "Wiederherstellungscode",
             "emailOtp": "E-Mail-Code"
+        },
+        "update": {
+            "available": "Rekorder {version} ist verfügbar",
+            "up_to_date": "Aktuell",
+            "legacy": "Dieser Rekorder ist zu alt, um nach Updates zu suchen. Aktualisiere ihn einmal",
+            "docker": "Führe das Installationsskript im Installationsordner erneut aus oder dort den Befehl unten. Auf einem NAS lädst du das Image in dessen Containerverwaltung neu.",
+            "download": "Lade die neue Version herunter und ersetze die aktuelle Datei:"
         },
         "health": {
             "unreachable": "Rekorder nicht erreichbar",
@@ -1894,8 +1899,8 @@
                 "failed_to_search_worlds": "Welten konnten nicht durchsucht werden",
                 "failed_to_search_groups": "Gruppen konnten nicht durchsucht werden",
                 "failed_to_search_avatars": "Avatare konnten nicht durchsucht werden",
-                "avatar_provider_blocked": "Der Server des Avatar-Anbieters hat die Anfrage blockiert (HTTP {{status}}). Versuche es später erneut oder wähle einen anderen Anbieter.",
-                "avatar_search_http_error": "Avatare konnten nicht durchsucht werden (HTTP {{status}})",
+                "avatar_provider_blocked": "Der Server des Avatar-Anbieters hat die Anfrage blockiert (HTTP {status}). Versuche es später erneut oder wähle einen anderen Anbieter.",
+                "avatar_search_http_error": "Avatare konnten nicht durchsucht werden (HTTP {status})",
                 "failed_to_save_avatar_provider": "Avatar-Anbieter konnte nicht gespeichert werden",
                 "failed_to_load_hot_worlds": "Beliebte Welten konnten nicht geladen werden"
             }
@@ -2236,9 +2241,6 @@
             },
             "loading": {
                 "loading_emojis": "Emojis werden geladen"
-            },
-            "label": {
-                "notifications_in_view": "{total} Benachrichtigungen in der Ansicht"
             },
             "feed": {
                 "today": "Heute",
@@ -2587,7 +2589,7 @@
                 "invite_request_auto_reply": "Automatische Antwort auf Einladungsanfragen",
                 "invite_request_auto_reply_description": "Genehmigte Freunde bei Beitrittsanfrage automatisch einladen",
                 "schedule_rules": "Zeitplanregeln",
-                "schedule_rules_description": "Zeitfenster können Status, Statusnachricht oder beides ändern.",
+                "schedule_rules_description": "Zeitfenster können Status, Statusnachricht und Pronomen ändern.",
                 "add_rule": "Regel hinzufügen",
                 "scheduled_presence_default": "Geplanter Status",
                 "schedule_rule_default": "Zeitplanregel",
@@ -2609,12 +2611,13 @@
                 "restore_previous_status_description": "Status nach Ende des Zeitfensters wiederherstellen. Deaktiviere dies, um die geplanten Werte beizubehalten.",
                 "status": "Status",
                 "signature": "Statusnachricht",
+                "pronouns": "Pronomen",
                 "do_not_change": "Nicht ändern",
                 "remove_schedule_rule": "Zeitplanregel entfernen",
                 "remove_room_rule": "Instanzregel entfernen",
                 "no_schedule_rules": "Keine Zeitplanregeln konfiguriert.",
                 "room_social_rules": "Benutzerdefinierte Instanz- und Freundesregeln",
-                "room_social_rules_description": "Zusätzliche Regeln können Status oder Statusnachricht nach Priorität ändern.",
+                "room_social_rules_description": "Zusätzliche Regeln können Status, Statusnachricht oder Pronomen nach Priorität ändern.",
                 "when": "Wann",
                 "friend_groups": "Freundesgruppen",
                 "world_groups": "Welten-Favoritengruppen",
@@ -3162,7 +3165,12 @@
                 "interaction": {
                     "header": "Interaktion",
                     "auto_decline_friend_requests": "Freundschaftsanfragen von Unbekannten automatisch ablehnen",
-                    "auto_decline_friend_requests_description": "Lehnt eine Freundschaftsanfrage ab, wenn das Spielprotokoll von VRCX-0 keinen gemeinsamen Instanzaufenthalt mit dem Absender enthält. Begegnungen vor der Nutzung von VRCX-0 oder bei ausgeschaltetem Spielprotokoll sind nicht erfasst, daher kann auch jemand abgelehnt werden, den du schon getroffen hast."
+                    "auto_decline_friend_requests_description": "Lehnt eine Freundschaftsanfrage ab, wenn das Spielprotokoll von VRCX-0 keinen gemeinsamen Instanzaufenthalt mit dem Absender enthält. Begegnungen vor der Nutzung von VRCX-0 oder bei ausgeschaltetem Spielprotokoll sind nicht erfasst, daher kann auch jemand abgelehnt werden, den du schon getroffen hast.",
+                    "auto_decline_group_invites": "Gruppeneinladungen automatisch ablehnen",
+                    "auto_decline_group_invites_description": "Lehnt Gruppeneinladungen direkt beim Eingang ab, genau wie „Ablehnen“ in VRChat. Einladungen, die eingehen, während VRCX-0 nicht läuft, bleiben unberührt.",
+                    "auto_decline_group_invites_off": "Aus",
+                    "auto_decline_group_invites_non_friends": "Von Nicht-Freunden",
+                    "auto_decline_group_invites_everyone": "Von allen"
                 },
                 "favorites": {
                     "header": "Favoriten"
@@ -3702,7 +3710,7 @@
                     "header": "Discord-Präsenz",
                     "enable": "Aktivieren",
                     "enable_tooltip": "Deaktiviere VRChats Rich Presence, um Konflikte zu vermeiden.",
-                    "instance_type_player_count": "Instanztyp & Spieleranzahl",
+                    "instance_type_player_count": "Instanztyp",
                     "join_button": "Beitreten-Button",
                     "join_button_description": "Wird nur in öffentlichen Instanzen angezeigt.",
                     "show_details_in_private": "Details in privaten Instanzen anzeigen",
@@ -3710,7 +3718,13 @@
                     "show_current_platform": "Aktuelle Plattform anzeigen",
                     "world_integration": "Aktuelle Wiedergabe anzeigen",
                     "world_integration_tooltip": "Zeigt das laufende Video und seinen Fortschritt in deinem Discord-Status. Funktioniert in Popcorn Palace, PyPyDance, VRDancing und LS Media sowie in Welten, deren Player die Wiedergabeinfos von ProTV unterstützt",
-                    "display_world_name_as_discord_status": "Weltname als Aktivität verwenden"
+                    "display_world_name_as_discord_status": "Weltname als Aktivität verwenden",
+                    "show_player_count": "Spieleranzahl anzeigen",
+                    "listening_mode": "Hörmodus",
+                    "listening_mode_description": "Zeigt deinen Status als „Hört VRChat“ und fügt unter den Instanzdetails eine eigene Textzeile hinzu. Medien, die in unterstützten Welten laufen, haben weiterhin Vorrang.",
+                    "listening_text": "Eigener Text",
+                    "listening_text_description": "Erscheint im Hörmodus in einer eigenen Zeile, z. B. Genre oder Stimmung deines Events. Bis zu 128 Zeichen.",
+                    "listening_text_placeholder": "House, Techno, Open Bar"
                 },
                 "rpc": {
                     "vr": "VR",
@@ -3780,7 +3794,7 @@
                             "status_account_mismatch_skipped": "Gehört zu einem anderen Konto · übersprungen",
                             "status_live_file": "Wird von VRChat geschrieben · Spiel beenden und erneut versuchen",
                             "status_unreadable": "Datei kann nicht gelesen werden",
-                            "inserted": "Importierte Einträge: {{count}}",
+                            "inserted": "Importierte Einträge: {count}",
                             "nothing_new": "Alle Einträge sind bereits vorhanden",
                             "unverified_warning": "Einige Logs enthalten keine Angaben zum angemeldeten Konto. Wenn sie von deinem Konto stammen, aktiviere die Option unten, um sie einzubeziehen. Lässt sich das nicht bestätigen, lass die Option deaktiviert; Einträge eines anderen Kontos würden deinen Verlauf verfälschen.",
                             "confirm_unverified": "Ich bestätige, dass diese Logs von meinem Konto stammen",
@@ -4251,7 +4265,8 @@
                 "no_group_selected": "Keine Gruppe ausgewählt"
             },
             "description": {
-                "this_user": "diesen Nutzer"
+                "this_user": "diesen Nutzer",
+                "not_friend": "Kein Freund"
             },
             "error": {
                 "world_details_unavailable": "Welt-Details sind nicht verfügbar.",
@@ -4330,17 +4345,20 @@
         },
         "community_themes": {
             "tabs": {
-                "browse": "Durchsuchen",
-                "installed": "Installiert"
+                "all": "Alle",
+                "installed": "Installiert",
+                "updates": "Updates"
             },
+            "search_placeholder": "Themes durchsuchen",
             "status": {
                 "active": "Aktiv",
                 "installed": "Installiert",
-                "tested_with_older": "Getestet mit {version}; sieht in dieser Version eventuell nicht richtig aus"
+                "update_available": "Update verfügbar",
+                "tested_with": "Getestet mit {version}",
+                "mode_switch": "Hell und dunkel"
             },
             "field": {
                 "name": "Name",
-                "author": "Autor",
                 "version": "Version",
                 "tested_with": "Getestet mit",
                 "downloads": "Downloads",
@@ -4353,6 +4371,9 @@
             "action": {
                 "install": "Installieren und aktivieren",
                 "update": "Aktualisieren",
+                "update_all": "Alle aktualisieren",
+                "check_updates": "Nach Updates suchen",
+                "view_on_github": "Auf GitHub ansehen",
                 "enable_theme": "Theme aktivieren",
                 "disable_theme": "Theme deaktivieren",
                 "delete_theme": "Theme löschen",
@@ -4363,12 +4384,7 @@
                 "contribute_tooltip": "Anleitung zum Erstellen und Einreichen von Themes auf GitHub ansehen."
             },
             "browse": {
-                "empty": "Im Katalog sind noch keine Community-Themes gelistet."
-            },
-            "installed": {
-                "header": "Installiertes Theme",
-                "empty": "Es ist noch kein Community-Theme installiert.",
-                "accent_controlled": "Dieses Community-Theme steuert die Akzentfarben selbst, daher ist die eingebaute Akzentfarbenauswahl deaktiviert."
+                "no_results": "Keine Themes entsprechen deiner Suche."
             },
             "override": {
                 "placeholder": ":root {\n  --vrcx-0-main-content-surface: transparent;\n}"
@@ -4396,9 +4412,11 @@
                 "override_disabled": "Benutzerdefiniertes CSS deaktiviert.",
                 "override_cleared": "Override-CSS gelöscht.",
                 "disable_failed": "Einstellungen für Community-Theme konnten nicht aktualisiert werden.",
-                "update_available": "Neue Version von {{name}} verfügbar",
-                "theme_updated": "Community-Theme auf {{version}} aktualisiert.",
-                "update_failed": "Community-Theme konnte nicht aktualisiert werden."
+                "update_available": "Neue Version von {name} verfügbar",
+                "theme_updated": "Community-Theme auf {version} aktualisiert.",
+                "update_failed": "Community-Theme konnte nicht aktualisiert werden.",
+                "all_updated": "Community-Themes aktualisiert.",
+                "check_failed": "Theme-Updates konnten nicht geprüft werden."
             },
             "confirm": {
                 "delete_theme_title": "Dieses Theme löschen?",
@@ -4429,7 +4447,7 @@
                 "custom": "Benutzerdefiniert",
                 "hex_label": "Hex-Farbwert",
                 "override_theme": "Theme-Akzent überschreiben",
-                "provided_by_theme": "Vom Community-Theme „{{name}}“ vorgegeben",
+                "provided_by_theme": "Vom Community-Theme „{name}“ vorgegeben",
                 "override_hint": "Deine Akzentfarbe passt eventuell nicht zum Theme"
             },
             "custom_css": {
@@ -4458,7 +4476,6 @@
         "background_image": {
             "settings": {
                 "header": "Hintergrundbild",
-                "apod_note": "NASA APOD verwendet nur Bilder ohne Copyright-Feld.",
                 "folder_recursive_note": "Bilder in Unterordnern werden ebenfalls einbezogen.",
                 "current_image": "Aktuelles Bild",
                 "image_count": "{count} Bilder",
@@ -4636,16 +4653,28 @@
             "title": "Meine Gruppen",
             "description": "Verwalte die Gruppen, denen du beigetreten bist: die Reihenfolge im Spiel, die Sichtbarkeit in deinem Profil und Austritte.",
             "group_count": "{count} Gruppe(n)",
-            "edit_mode": "Bearbeiten",
-            "exit_edit_mode": "Fertig",
+            "group_by": "Gliedern nach",
+            "group_by_ownership": "Eigene / beigetretene",
+            "group_by_visibility": "Nach Sichtbarkeit",
+            "reorder_mode": "Sortieren",
+            "reorder_done": "Fertig",
+            "reorder_title": "Reihenfolge im Spiel festlegen",
             "section_own": "Eigene Gruppen",
             "section_joined": "Beigetretene Gruppen",
+            "section_visible": "Für alle sichtbar",
+            "section_friends": "Für Freunde sichtbar",
+            "section_hidden": "Ausgeblendet",
             "section_pending": "Einladungen & Anfragen",
             "section_blocked": "Blockierte Gruppen",
-            "order_hint": "Ziehe die Gruppen, um ihre Anzeigereihenfolge in VRChat festzulegen.",
+            "order_hint": "Ziehe Gruppen oder verschiebe sie ganz nach oben oder unten. Änderungen werden mit „Fertig“ gespeichert.",
+            "order_search_hint": "Während der Suche lassen sich Gruppen nur ganz nach oben oder unten verschieben.",
+            "move_to_top": "Ganz nach oben",
+            "move_to_bottom": "Ganz nach unten",
+            "drag_handle": "{name} per Ziehen verschieben",
             "order_game_running": "VRChat läuft. Änderungen an der Reihenfolge können beim Beenden des Spiels überschrieben werden.",
             "order_unavailable": "Gruppenreihenfolge nicht verfügbar: {reason}",
             "order_unavailable_reason_fallback": "Die VRChat-Einstellungen können auf diesem System nicht gelesen werden.",
+            "order_load_failed": "Die Gruppenreihenfolge im Spiel konnte nicht gelesen werden.",
             "order_save_failed": "Die Gruppenreihenfolge konnte nicht gespeichert werden.",
             "row_actions": "Gruppenaktionen",
             "leave": "Verlassen",
@@ -4678,7 +4707,8 @@
         "alertdialog": {
             "ok": "OK",
             "cancel": "Abbrechen",
-            "confirm": "Bestätigen"
+            "confirm": "Bestätigen",
+            "details": "Details"
         },
         "app_launcher": {
             "header": "App-Launcher",
@@ -5999,6 +6029,12 @@
                     "favorite": "Favoriten-Avatare"
                 }
             },
+            "profile": {
+                "toggle": "Startprofil",
+                "input": "Profilnummer",
+                "hint": "Startet einen weiteren VRChat-Client mit --profile. Jedes Profil merkt sich seine eigene Anmeldung. Ersetzt ein --profile aus den Startoptionen. Trage --profile nicht in die Steam-Startoptionen ein; VRCX-0 kann es dort nicht sehen.",
+                "already_running": "Profil {profile} läuft bereits. Ein erneuter Start würde diesen Client abmelden."
+            },
             "tile": {
                 "vr": "VR",
                 "desktop": "Desktop",
@@ -6571,8 +6607,7 @@
             "description": {
                 "select_an_instance_row_to_view_its_details": "Wähle einen Besuch aus, um Details anzuzeigen",
                 "instance_details": "Instanzdetails",
-                "open_instance_details": "Instanzdetails öffnen",
-                "details": "Details"
+                "open_instance_details": "Instanzdetails öffnen"
             },
             "loading": {
                 "loading_instance_details": "Instanzdetails werden geladen"
@@ -6584,13 +6619,12 @@
             },
             "label": {
                 "showing_recent_only": "Es werden die letzten {count} Besuche angezeigt — vollständigen Verlauf öffnen",
+                "showing_recent_count": "Es werden die letzten {count} Besuche angezeigt",
                 "search_limited_to_recent": "Es werden die letzten {count} Besuche durchsucht — vollständigen Verlauf durchsuchen",
                 "players_count": "{count} Spieler",
                 "recorded_instance_visits": "aufgezeichnete Instanzbesuche",
                 "recorded_instance_visits_count": "{count} aufgezeichnete Instanzbesuche.",
-                "rows": "Zeilen",
                 "location": "Standort",
-                "page": "Seite",
                 "sort_by": "Sortieren nach",
                 "sort_descending": "Absteigend sortieren"
             },
@@ -6601,6 +6635,9 @@
         },
         "group_member_moderation": {
             "filter_type": "Filtertyp",
+            "date_range": "Zeitraum",
+            "clear_user_filter": "Benutzerfilter entfernen",
+            "group_history": "Gruppenverlauf anzeigen",
             "members": "Mitglieder",
             "bans": "Bans",
             "invites": "Einladungen",
@@ -7496,7 +7533,6 @@
             "instance_creator": "Instanz-Ersteller",
             "avatars": "Avatare",
             "time": "Zeit",
-            "action": "Aktion",
             "joined": "Beigetreten",
             "left": "Verlassen"
         },
@@ -7910,8 +7946,10 @@
     "repository": {
         "sqlite_repository": {
             "modal": {
-                "please_repair_or_delete_your_database_file_by_fo": "Bitte repariere oder lösche deine Datenbankdatei. Weitere Informationen findest du in der VRCX-0-Anleitung zur Datenbankreparatur.",
-                "your_database_is_corrupted": "Deine Datenbank ist beschädigt",
+                "database_corrupted_title": "Fehler beim Lesen der Datenbank",
+                "database_corrupted_description": "VRCX-0 konnte einen Teil der Datenbank nicht lesen. Wenn alles normal aussieht, kannst du weitermachen, aber sichere jetzt deine Daten. Wenn das öfter passiert, schick uns die Details unten.",
+                "open_backup_tools": "Datensicherung öffnen",
+                "not_now": "Später",
                 "disk_full_description": "Das Laufwerk, auf dem sich die Datenbank befindet, ist voll",
                 "disk_full_title": "Laufwerk mit Datenbank ist voll",
                 "database_locked_description": "Bitte schließe andere Anwendungen, die die Datenbankdatei möglicherweise verwenden",

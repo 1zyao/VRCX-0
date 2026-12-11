@@ -1,4 +1,4 @@
-import { PreviousInstancesTableDialog } from '@/components/dialogs/PreviousInstancesTableDialog';
+import { InstanceHistoryDialog } from '@/components/dialogs/InstanceHistoryDialog';
 import { usePreviousInstancesDialogStore } from '@/state/previousInstancesDialogStore';
 
 export function PreviousInstancesDialogHost() {
@@ -15,12 +15,11 @@ export function PreviousInstancesDialogHost() {
     }
 
     return (
-        <PreviousInstancesTableDialog
+        <InstanceHistoryDialog
             open={dialog.open}
             onOpenChange={setOpen}
             title={dialog.title}
             instances={dialog.rows}
-            variant="world"
             onRowsChange={setRows}
             detailsOnly={dialog.detailsOnly}
         />

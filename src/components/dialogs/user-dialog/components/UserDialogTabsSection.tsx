@@ -9,12 +9,13 @@ import {
 
 import { FreezeWhenHidden } from '@/components/FreezeWhenHidden';
 import { useVisitedTabs } from '@/lib/useVisitedTabs';
+import { cn } from '@/lib/utils';
 
 import {
     EntityDialogTabs,
     type EntityDialogTab
 } from '../../EntityDialogScaffold';
-import { formatPreviousInstanceCount } from '../../previous-instances-table/previousInstancesRows';
+import { formatUserDialogTabCount } from '../userDialogViewData';
 import {
     UserDialogActivityTab,
     UserDialogAvatarsTab,
@@ -134,6 +135,7 @@ type UserDialogTabsSectionProps = {
             'changeAvatarReleaseStatus' | 'changeAvatarSort'
         > & {
             changeTab: (value: string) => void;
+            onBackToInfo: () => void;
             onEditMemo: UserDialogNotesSectionProps['onEditMemo'];
             onEditSelfProfileDetails: () => void;
             onOpenFeed: () => void;
@@ -254,6 +256,7 @@ export function UserDialogTabsSection({
         changeWorldOrder,
         changeWorldSort,
         loadTab,
+        onBackToInfo,
         onEditMemo,
         onEditSelfProfileDetails,
         onOpenFeed,
@@ -298,24 +301,29 @@ export function UserDialogTabsSection({
     const tabsWithCounts = tabs
         .filter((tab: EntityDialogTab & { hidden?: boolean }) => !tab.hidden)
         .map((tab: EntityDialogTab & { hidden?: boolean }) => {
-            const count = Number(tabCounts[tab.value]);
-            const countText =
-                tab.value === 'instance-history'
-                    ? formatPreviousInstanceCount(count)
-                    : String(count);
-            return Number.isFinite(count) && count > 0
-                ? {
-                      ...tab,
-                      label: (
-                          <span className="inline-flex items-baseline gap-1.5">
-                              <span>{tab.label}</span>
-                              <span className="text-muted-foreground text-[11px] leading-none font-medium tabular-nums">
-                                  {countText}
-                              </span>
-                          </span>
-                      )
-                  }
-                : tab;
+            const tabCount = formatUserDialogTabCount(
+                tab.value,
+                tabCounts[tab.value]
+            );
+            if (!tabCount) {
+                return tab;
+            }
+            return {
+                ...tab,
+                label: (
+                    <span className="inline-flex items-baseline gap-1.5">
+                        <span>{tab.label}</span>
+                        <span
+                            className={cn(
+                                'text-muted-foreground text-[11px] leading-none font-medium tabular-nums',
+                                tabCount.isZero && 'opacity-50'
+                            )}
+                        >
+                            {tabCount.text}
+                        </span>
+                    </span>
+                )
+            };
         });
     const presenceSection: UserDialogPresenceSectionProps = {
         presence: {
@@ -385,7 +393,6 @@ export function UserDialogTabsSection({
                 </FreezeWhenHidden>
                 <FreezeWhenHidden active={activeTab === 'mutual'}>
                     <MemoMutualTab
-                        profile={profile}
                         mutualFriends={mutualFriends}
                         filteredMutualFriends={filteredMutualFriends}
                         visibleMutualFriends={visibleMutualFriends}
@@ -467,6 +474,7 @@ export function UserDialogTabsSection({
                         previousInstancesStatus={previousInstancesStatus}
                         profile={profile}
                         onPreviousInstancesChange={onPreviousInstancesChange}
+                        onBack={isCurrentUser ? null : onBackToInfo}
                     />
                 </FreezeWhenHidden>
                 <FreezeWhenHidden active={activeTab === 'feed'}>
@@ -474,6 +482,7 @@ export function UserDialogTabsSection({
                         active={activeTab === 'feed'}
                         currentUserId={presence.currentUserId || null}
                         profile={profile}
+                        onBack={onBackToInfo}
                     />
                 </FreezeWhenHidden>
                 <FreezeWhenHidden active={activeTab === 'activity'}>

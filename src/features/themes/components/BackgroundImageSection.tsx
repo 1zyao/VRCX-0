@@ -583,10 +583,6 @@ export function BackgroundImageSection() {
                             }
                             items={[
                                 {
-                                    value: 'daily',
-                                    label: t('view.background_image.mode.daily')
-                                },
-                                {
                                     value: 'custom',
                                     label: t(
                                         'view.background_image.mode.custom'
@@ -597,9 +593,12 @@ export function BackgroundImageSection() {
                                     label: t(
                                         'view.background_image.mode.decoration'
                                     )
+                                },
+                                {
+                                    value: 'daily',
+                                    label: t('view.background_image.mode.daily')
                                 }
                             ]}
-                            disabled={loading}
                             onValueChange={(value) => {
                                 if (value) {
                                     updateMode(value);
@@ -611,9 +610,6 @@ export function BackgroundImageSection() {
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectGroup>
-                                    <SelectItem value="daily">
-                                        {t('view.background_image.mode.daily')}
-                                    </SelectItem>
                                     <SelectItem value="custom">
                                         {t('view.background_image.mode.custom')}
                                     </SelectItem>
@@ -622,10 +618,14 @@ export function BackgroundImageSection() {
                                             'view.background_image.mode.decoration'
                                         )}
                                     </SelectItem>
+                                    <SelectItem value="daily">
+                                        {t('view.background_image.mode.daily')}
+                                    </SelectItem>
                                 </SelectGroup>
                             </SelectContent>
                         </Select>
-                        {selectedMode === 'daily' ? (
+                        {selectedMode === 'daily' &&
+                        backgroundImageRemoteProviders.length > 1 ? (
                             <Select<BackgroundImageProviderId>
                                 value={providerId}
                                 items={backgroundImageRemoteProviders.map(
@@ -634,7 +634,6 @@ export function BackgroundImageSection() {
                                         label: provider.name
                                     })
                                 )}
-                                disabled={loading}
                                 onValueChange={(value) => {
                                     if (value) {
                                         updateProvider(value);
@@ -668,7 +667,6 @@ export function BackgroundImageSection() {
                                         label: texture.label
                                     })
                                 )}
-                                disabled={loading}
                                 onValueChange={(value) => {
                                     if (value) {
                                         updateDecoration(value);
@@ -699,11 +697,6 @@ export function BackgroundImageSection() {
                         ) : null}
                     </div>
                 </div>
-                {providerId === 'nasa-apod-safe' && selectedMode === 'daily' ? (
-                    <p className="text-muted-foreground text-xs italic">
-                        {t('view.background_image.settings.apod_note')}
-                    </p>
-                ) : null}
                 <CurrentBackgroundImageSummary
                     enabled={enabled}
                     loading={loading}

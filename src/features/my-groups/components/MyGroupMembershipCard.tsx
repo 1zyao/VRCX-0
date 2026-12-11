@@ -1,12 +1,12 @@
-import { useTranslation } from 'react-i18next';
-
 import { groupIdForRow } from '@/components/dialogs/user-dialog/userDialogGroupRows';
 import { EntityAvatar } from '@/components/EntityAvatar';
+import { GroupMemberCount } from '@/components/groups/GroupMemberCount';
 import { TileShell } from '@/components/tile/TileShell';
 import { openGroupDialog } from '@/services/dialogService';
 import { convertFileUrlToImageUrl } from '@/services/entityMediaService';
 import { Button } from '@/ui/shadcn/button';
 
+import { formatGroupCode } from '../myGroupsRows';
 import type { MyGroupMembershipRow } from '../useMyGroupMembershipLists';
 
 type MembershipAction = {
@@ -24,23 +24,12 @@ export function MyGroupMembershipCard({
     disabled: boolean;
     actions: MembershipAction[];
 }) {
-    const { t } = useTranslation();
     const groupId = groupIdForRow(group);
     const iconUrl = group.iconUrl
         ? convertFileUrlToImageUrl(group.iconUrl, 128)
         : '';
-    const subtitle = [
-        group.shortCode
-            ? `${group.shortCode}${group.discriminator ? `.${group.discriminator}` : ''}`
-            : '',
-        typeof group.memberCount === 'number'
-            ? t('host.tools_dialogs.group_moderation.member_count', {
-                  count: group.memberCount
-              })
-            : ''
-    ]
-        .filter(Boolean)
-        .join(' · ');
+    const groupCode = formatGroupCode(group);
+    const hasMemberCount = typeof group.memberCount === 'number';
 
     return (
         <TileShell className="flex h-full flex-col gap-2 p-2.5">
@@ -61,7 +50,11 @@ export function MyGroupMembershipCard({
                         {group.name || groupId}
                     </span>
                     <span className="object-row__meta block truncate leading-tight">
-                        {subtitle}
+                        {groupCode}
+                        {groupCode && hasMemberCount ? ' · ' : null}
+                        {hasMemberCount ? (
+                            <GroupMemberCount count={group.memberCount} />
+                        ) : null}
                     </span>
                 </span>
             </button>

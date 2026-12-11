@@ -28,7 +28,8 @@ import {
     setCommunityThemeAccentOverride,
     startLocalCommunityThemePreviewWatch,
     stopLocalCommunityThemePreview,
-    stopLocalCommunityThemePreviewWatch
+    stopLocalCommunityThemePreviewWatch,
+    updateInstalledCommunityTheme
 } from '@/services/communityThemeService';
 import {
     setThemeColorPreference,
@@ -36,7 +37,10 @@ import {
 } from '@/services/preferencesService';
 import { toast } from '@/services/toastService';
 import { isDevToolsBuild } from '@/shared/buildLabel';
-import { communityThemeControlsAccent } from '@/state/communityThemeStore';
+import {
+    communityThemeControlsAccent,
+    communityThemeControlsThemeMode
+} from '@/state/communityThemeStore';
 import { useModalStore } from '@/state/modalStore';
 import type { ThemeMode } from '@/state/shellStore';
 
@@ -214,6 +218,38 @@ export function useThemesController() {
 
     function updateTheme(themeId: string) {
         void updateCommunityTheme(themeId, t);
+    }
+
+    async function updateAllThemes() {
+        try {
+            for (const update of updates) {
+                await updateInstalledCommunityTheme(update.themeId);
+            }
+            toast.add({
+                type: 'success',
+                title: t('view.community_themes.toast.all_updated')
+            });
+        } catch (updateError) {
+            toast.add({
+                type: 'error',
+                title:
+                    updateError instanceof Error
+                        ? updateError.message
+                        : t('view.community_themes.toast.update_failed')
+            });
+        }
+    }
+
+    function refreshCatalog() {
+        loadCatalog().catch((catalogError: unknown) => {
+            toast.add({
+                type: 'error',
+                title:
+                    catalogError instanceof Error
+                        ? catalogError.message
+                        : t('view.community_themes.toast.check_failed')
+            });
+        });
     }
 
     async function enableTheme(themeId?: string) {
@@ -472,15 +508,14 @@ export function useThemesController() {
     const updateByThemeId = new Map(
         updates.map((update) => [update.themeId, update])
     );
-    const appearanceControlled = activeSource !== 'built-in';
+    const themeModeSwitchable =
+        activeSource === 'community' &&
+        !communityThemeControlsThemeMode(enabled, installedTheme, localPreview);
     const customCssBadge = overrideCssLength
         ? t('view.themes.summary.custom_css_on')
         : '';
 
     async function updateThemeMode(nextThemeMode: ThemeMode) {
-        if (appearanceControlled) {
-            return;
-        }
         try {
             await setThemeModePreference(nextThemeMode);
         } catch (modeError) {
@@ -551,6 +586,7 @@ export function useThemesController() {
         devError,
         developerToolsAvailable,
         visibleSource,
+        themeModeSwitchable,
         accentControlled,
         themeControlsAccent,
         accentOverride,
@@ -561,6 +597,8 @@ export function useThemesController() {
         deleteTheme,
         enableTheme,
         updateTheme,
+        updateAllThemes,
+        refreshCatalog,
         saveOverride,
         clearOverride,
         disableOverride,

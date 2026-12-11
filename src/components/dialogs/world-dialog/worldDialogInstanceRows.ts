@@ -10,9 +10,10 @@ import type {
     CurrentInstanceRosterContext,
     CurrentInstanceRosterPlayer
 } from '@/domain/instances/currentInstanceRoster';
-import { hasGroupIdPrefix } from '@/shared/constants/vrchatIds';
+import { hasGroupIdPrefix, isUserId } from '@/shared/constants/vrchatIds';
 import { parseLocation } from '@/shared/utils/location';
 import { isRecord } from '@/shared/utils/record';
+import { replaceBioSymbols } from '@/shared/utils/string';
 import { languageShortCode } from '@/shared/utils/userLanguage';
 
 import {
@@ -26,6 +27,30 @@ import {
     type WorldDialogInstanceRow
 } from './WorldDialogViewParts';
 import type { WorldInstanceRecord } from './worldInstances';
+
+export function customInstanceDescription(
+    instanceDescription: unknown,
+    worldDescription: unknown
+) {
+    const own = replaceBioSymbols(instanceDescription).trim();
+    if (!own) {
+        return '';
+    }
+    const base = replaceBioSymbols(worldDescription).trim();
+    return base.startsWith(own) ? '' : own;
+}
+
+export function instanceRowCreatorUserId(
+    instance: EntityRecord,
+    detail: EntityRecord
+) {
+    const listedCreatorUserId = firstText(instance.creatorUserId);
+    if (listedCreatorUserId || firstText(instance.creatorGroupId)) {
+        return listedCreatorUserId;
+    }
+    const ownerId = firstText(detail.ownerId);
+    return isUserId(ownerId) ? ownerId : '';
+}
 
 type CurrentInstanceDetails = {
     location?: string;

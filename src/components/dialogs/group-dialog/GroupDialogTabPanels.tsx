@@ -36,7 +36,7 @@ import {
     EntityInfoGrid,
     EntityRawJson
 } from '../EntityDialogScaffold';
-import { PreviousInstancesPanel } from '../PreviousInstancesTableDialog';
+import { DialogInstanceHistoryList } from '../previous-instances-table/DialogInstanceHistoryList';
 import { GroupEventsTab, GroupEventSummary } from './GroupDialogEvents';
 import { GroupDialogInstancesTab } from './GroupDialogInstancesTab';
 import type {
@@ -199,7 +199,7 @@ function GroupAnnouncementPanel({
                 ) : null}
                 {children}
             </div>
-            <div className="text-muted-foreground mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+            <div className="text-content-tertiary mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
                 {roleNames.length ? (
                     <IntentTooltip content={roleNames.join(', ')}>
                         <Badge variant="outline" className="max-w-full">
@@ -247,7 +247,7 @@ function GroupAnnouncementPanel({
                 {announcement.createdAt ? (
                     <span className="inline-flex items-center gap-1">
                         <span>{t('dialog.group.posts.created_at')}</span>
-                        <span className="text-foreground font-medium">
+                        <span className="text-content-secondary">
                             {announcementTimestamp(announcement.createdAt)}
                         </span>
                     </span>
@@ -255,7 +255,7 @@ function GroupAnnouncementPanel({
                 {announcement.updatedAt ? (
                     <span className="inline-flex items-center gap-1">
                         <span>{t('dialog.group.posts.edited_at')}</span>
-                        <span className="text-foreground font-medium">
+                        <span className="text-content-secondary">
                             {announcementTimestamp(announcement.updatedAt)}
                         </span>
                     </span>
@@ -588,13 +588,11 @@ export function GroupDialogTabPanels({
                 className="flex min-h-0 flex-col"
             >
                 <FreezeWhenHidden active={activeTab === 'instance-history'}>
-                    <PreviousInstancesPanel
-                        title={t('dialog.previous_instances.header')}
+                    <DialogInstanceHistoryList
                         instances={previousInstances}
                         variant="group"
                         onRowsChange={onPreviousInstancesChange}
-                        showHeader={false}
-                        className="flex-1 pt-3"
+                        className="flex-1"
                     />
                 </FreezeWhenHidden>
             </EntityDialogTabContent>

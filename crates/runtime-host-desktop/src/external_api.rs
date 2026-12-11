@@ -35,11 +35,7 @@ impl ExternalApiRuntime {
         }
     }
 
-    pub async fn avatar_search(
-        &self,
-        url: String,
-        vrcx_id: String,
-    ) -> Result<ExternalApiAvatarSearchResponse> {
+    pub async fn avatar_search(&self, url: String) -> Result<ExternalApiAvatarSearchResponse> {
         let provider_url = url.clone();
         let response = self
             .execute(
@@ -48,9 +44,7 @@ impl ExternalApiRuntime {
                 external_api::ExternalApiScope::AvatarSearch,
                 || {
                     let url = require_text(url, "ExternalApiAvatarSearchGet requires url.")?;
-                    let vrcx_id =
-                        require_text(vrcx_id, "ExternalApiAvatarSearchGet requires vrcxId.")?;
-                    Ok(external_api::avatar_search_get_input(&url, &vrcx_id))
+                    Ok(external_api::avatar_search_get_input(&url))
                 },
             )
             .await?;
@@ -61,8 +55,7 @@ impl ExternalApiRuntime {
         }
         Ok(ExternalApiAvatarSearchResponse {
             status: response.status,
-            data: response.data,
-            raw: response.raw,
+            avatars: parse_avatar_search_body(response.status, &response.data),
             server_blocked,
         })
     }
@@ -205,4 +198,32 @@ fn require_text(value: String, message: &str) -> Result<String> {
         return Err(Error::Custom(message.into()));
     }
     Ok(value)
+}
+
+fn parse_avatar_search_body(status: i32, body: &str) -> Option<Vec<serde_json::Value>> {
+    if status != 200 {
+        return None;
+    }
+    match serde_json::from_str(body) {
+        Ok(serde_json::Value::Array(avatars)) => Some(avatars),
+        _ => None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    use super::parse_avatar_search_body;
+
+    #[test]
+    fn avatar_search_body_parses_only_successful_arrays() {
+        assert_eq!(
+            parse_avatar_search_body(200, r#"[{"id":"avtr_a"}]"#),
+            Some(vec![json!({ "id": "avtr_a" })])
+        );
+        assert_eq!(parse_avatar_search_body(200, r#"{"id":"avtr_a"}"#), None);
+        assert_eq!(parse_avatar_search_body(200, "<html>"), None);
+        assert_eq!(parse_avatar_search_body(403, "[]"), None);
+    }
 }

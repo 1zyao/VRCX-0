@@ -19,6 +19,7 @@ import {
     normalizeFeedHiddenUsers,
     normalizeHmdNotificationPosition,
     normalizeHmdNotificationStyle,
+    normalizeGroupInviteAutoDecline,
     normalizeNotificationTtsNameMode,
     normalizeOverlayStartMode,
     normalizeTableLimits,
@@ -93,6 +94,7 @@ export async function loadPreferenceSnapshot() {
         showNewDashboardButton,
         recentActionCooldownEnabled,
         autoDeclineFriendRequests,
+        autoDeclineGroupInvites,
         recentActionCooldownMinutes,
         screenshotHelper,
         screenshotHelperModifyFilename,
@@ -139,6 +141,7 @@ export async function loadPreferenceSnapshot() {
         afkDesktopToast,
         overlayToast,
         desktopNotificationSound,
+        queueReadySoundFollowsNotificationSound,
         desktopNotificationAvatars,
         notificationDoNotDisturbEndOnGameStart,
         busyStatusDoNotDisturb,
@@ -232,6 +235,9 @@ export async function loadPreferenceSnapshot() {
         customFontOverride,
         discordActive,
         discordInstance,
+        discordHidePlayerCount,
+        discordListeningMode,
+        discordListeningText,
         discordHideInvite,
         discordJoinButton,
         discordHideImage,
@@ -255,6 +261,7 @@ export async function loadPreferenceSnapshot() {
         configRepository.getBool('showNewDashboardButton', true),
         configRepository.getBool('recentActionCooldownEnabled', false),
         configRepository.getBool('autoDeclineFriendRequests', false),
+        configRepository.getString('autoDeclineGroupInvites', 'Off'),
         configRepository.getInt('recentActionCooldownMinutes', 60),
         configRepository.getBool('screenshotHelper', true),
         configRepository.getBool('screenshotHelperModifyFilename', false),
@@ -301,6 +308,10 @@ export async function loadPreferenceSnapshot() {
         configRepository.getBool('afkDesktopToast', false),
         configRepository.getString('overlayToast', 'Game Running'),
         configRepository.getBool('desktopNotificationSound', false),
+        configRepository.getBool(
+            'queueReadySoundFollowsNotificationSound',
+            true
+        ),
         configRepository.getBool('desktopNotificationAvatars', true),
         configRepository.getBool(
             'notificationDoNotDisturbEndOnGameStart',
@@ -415,6 +426,9 @@ export async function loadPreferenceSnapshot() {
         configRepository.getString('customFontOverride', ''),
         configRepository.getBool('discordActive', false),
         configRepository.getBool('discordInstance', true),
+        configRepository.getBool('discordHidePlayerCount', false),
+        configRepository.getBool('discordListeningMode', false),
+        configRepository.getString('discordListeningText', ''),
         configRepository.getBool('discordHideInvite', true),
         configRepository.getBool('discordJoinButton', false),
         configRepository.getBool('discordHideImage', false),
@@ -473,6 +487,9 @@ export async function loadPreferenceSnapshot() {
         showNewDashboardButton: Boolean(showNewDashboardButton),
         recentActionCooldownEnabled: Boolean(recentActionCooldownEnabled),
         autoDeclineFriendRequests: Boolean(autoDeclineFriendRequests),
+        autoDeclineGroupInvites: normalizeGroupInviteAutoDecline(
+            autoDeclineGroupInvites
+        ),
         recentActionCooldownMinutes: normalizedRecentActionCooldownMinutes,
         screenshotHelper: Boolean(screenshotHelper),
         screenshotHelperModifyFilename: Boolean(screenshotHelperModifyFilename),
@@ -542,6 +559,9 @@ export async function loadPreferenceSnapshot() {
         afkDesktopToast: Boolean(afkDesktopToast),
         overlayToast: overlayToast || 'Game Running',
         desktopNotificationSound: Boolean(desktopNotificationSound),
+        queueReadySoundFollowsNotificationSound: Boolean(
+            queueReadySoundFollowsNotificationSound
+        ),
         desktopNotificationAvatars: Boolean(desktopNotificationAvatars),
         notificationDoNotDisturbEndOnGameStart: Boolean(
             notificationDoNotDisturbEndOnGameStart
@@ -676,6 +696,9 @@ export async function loadPreferenceSnapshot() {
         customFontOverride: customFontOverride || '',
         discordActive: Boolean(discordActive),
         discordInstance: Boolean(discordInstance),
+        discordHidePlayerCount: Boolean(discordHidePlayerCount),
+        discordListeningMode: Boolean(discordListeningMode),
+        discordListeningText: discordListeningText || '',
         discordHideInvite: Boolean(discordHideInvite),
         discordJoinButton: Boolean(discordJoinButton),
         discordHideImage: Boolean(discordHideImage),

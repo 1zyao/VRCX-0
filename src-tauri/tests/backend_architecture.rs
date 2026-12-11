@@ -576,6 +576,25 @@ fn mcp_and_assistant_do_not_construct_from_complete_host_state() {
 }
 
 #[test]
+fn vrchat_output_log_stays_a_leaf_crate() {
+    let dependencies = normal_dependency_names("vrchat-output-log");
+    let allowed = BTreeSet::from(["chrono".to_string()]);
+    assert!(
+        dependencies.is_subset(&allowed),
+        "vrchat-output-log gained dependencies outside {allowed:?}: {dependencies:?}"
+    );
+}
+
+#[test]
+fn vrchat_location_has_no_dependencies() {
+    let dependencies = normal_dependency_names("vrchat-location");
+    assert!(
+        dependencies.is_empty(),
+        "vrchat-location gained dependencies: {dependencies:?}"
+    );
+}
+
+#[test]
 fn runtime_event_contract_stays_narrow_for_integration_api() {
     let dependencies = normal_dependency_names("vrcx-0-runtime-event");
     let allowed = BTreeSet::from([
@@ -706,6 +725,49 @@ fn expensive_tauri_operations_leave_the_async_workers() {
         ("host/shell.rs", "app__get_file_base64"),
         ("host/shell.rs", "app__write_config_file_with_cache_cleanup"),
         ("local/worlds.rs", "app__world_friend_visits"),
+        ("host/shell.rs", "app__open_link"),
+        ("host/shell.rs", "app__open_discord_profile"),
+        ("host/shell.rs", "app__open_vrcx_app_data_folder"),
+        ("host/shell.rs", "app__open_vrc_app_data_folder"),
+        ("host/shell.rs", "app__open_vrc_photos_folder"),
+        ("host/shell.rs", "app__open_ugc_photos_folder"),
+        ("host/shell.rs", "app__open_vrc_screenshots_folder"),
+        ("host/shell.rs", "app__open_crash_vrc_crash_dumps"),
+        ("host/shell.rs", "app__open_folder_and_select_item"),
+        ("host/shell.rs", "app__read_config_file_safe"),
+        ("host/shell.rs", "app__write_config_file"),
+        ("host/shell.rs", "app__disable_vrchat_rich_presence"),
+        ("host/shell.rs", "app__vrchat_cache_location_would_change"),
+        ("host/game.rs", "app__start_game"),
+        ("host/game.rs", "app__start_game_from_path"),
+        (
+            "local/local_player_moderations.rs",
+            "app__get_vrchat_user_moderation",
+        ),
+        (
+            "local/local_player_moderations.rs",
+            "app__set_vrchat_user_moderation",
+        ),
+        (
+            "local/game_log.rs",
+            "app__game_log_previous_instances_by_world_id",
+        ),
+        ("local/friends.rs", "app__friend_log_current_list"),
+        ("local/favorites.rs", "app__favorite_list"),
+        ("local/favorites.rs", "app__favorite_local_snapshot"),
+        ("local/favorites.rs", "app__saved_group_favorites_get"),
+        ("local/local_moderation.rs", "app__local_moderation_list"),
+        ("local/memos.rs", "app__memo_list_user_notes"),
+        ("local/memos.rs", "app__memo_list_users"),
+        ("local/avatars.rs", "app__avatar_history_list"),
+        ("local/avatars.rs", "app__avatar_usage_ranking"),
+        ("local/avatars.rs", "app__avatar_tags_distinct"),
+        ("local/avatars.rs", "app__avatar_tags_list"),
+        ("local/avatars.rs", "app__avatar_time_spent_list"),
+        ("local/browse_history.rs", "app__browse_history_record"),
+        ("local/browse_history.rs", "app__browse_history_query"),
+        ("local/config.rs", "app__config_list_values"),
+        ("local/config.rs", "app__config_set_values"),
     ] {
         let source =
             std::fs::read_to_string(workspace_file(&format!("src-tauri/src/commands/{path}")))
@@ -922,6 +984,12 @@ fn ipc_commands_that_take_paths_declare_where_the_path_is_checked() {
             SCREENSHOTS,
             "app__add_screenshot_metadata",
             "ensure_screenshot_write_allowed",
+        ),
+        (
+            "app__annual_recap_photo",
+            "src-tauri/src/commands/local/activity.rs",
+            "app__annual_recap_photo",
+            "ensure_screenshot_read_allowed",
         ),
         (
             "app__community_theme_debug_load_local_theme",
@@ -1233,6 +1301,7 @@ fn desktop_runtime_host_reaches_infrastructure_only_through_listed_modules() {
     const SOURCE_ROOT: &str = "crates/runtime-host-desktop/src";
     const PERSISTENCE_HANDLES: &[&str] = &["DatabaseService", "screenshot_cache::MetadataCacheDb"];
     const PERSISTENCE_QUERY_MODULES: &[&str] = &[
+        "annual_recap.rs",
         "assistant_adapters.rs",
         "data_dir.rs",
         "feed_logger.rs",

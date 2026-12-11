@@ -4,13 +4,39 @@ import { offlinePresence, onlinePresence } from '@/test/presenceFixtures';
 
 import {
     buildWorldDialogDisplayInstanceRows,
+    customInstanceDescription,
     friendOnlyWorldInstanceRows,
+    instanceRowCreatorUserId,
     worldDialogInstanceViewer
 } from './worldDialogInstanceRows';
 
 const anonymousViewer = { ageVerified: false, languages: [] };
 
 describe('worldDialogInstanceRows', () => {
+    it('takes the public instance owner from the fetched instance details', () => {
+        expect(
+            instanceRowCreatorUserId(
+                { creatorUserId: '', creatorGroupId: '' },
+                {
+                    type: 'public',
+                    ownerId: 'usr_00000000-0000-0000-0000-000000000001'
+                }
+            )
+        ).toBe('usr_00000000-0000-0000-0000-000000000001');
+        expect(
+            instanceRowCreatorUserId(
+                { creatorUserId: 'usr_listed', creatorGroupId: '' },
+                { ownerId: 'usr_00000000-0000-0000-0000-000000000001' }
+            )
+        ).toBe('usr_listed');
+        expect(
+            instanceRowCreatorUserId(
+                { creatorUserId: '', creatorGroupId: 'grp_team' },
+                { ownerId: 'grp_team' }
+            )
+        ).toBe('');
+    });
+
     it('lists each unlisted friend instance of the world once so its details can be fetched', () => {
         const rows = friendOnlyWorldInstanceRows({
             friendsById: {
@@ -527,5 +553,28 @@ describe('worldDialogInstanceRows', () => {
         expect(
             result.displayInstanceRows.map((instance) => instance.id)
         ).toEqual(['adult', 'quiet']);
+    });
+});
+
+describe('customInstanceDescription', () => {
+    const worldDescription =
+        "The scene was recreated from <Some Nights> by Noa-. This map holds many memories for me. Unfortunately, when Noa deleted their account, all their works disappeared along with it. Though I'll never understand why they made that choice, I'll keep this.";
+
+    it('hides the truncated copy of the world description VRChat stores on instances', () => {
+        expect(
+            customInstanceDescription(
+                "The scene was recreated from ≺Some Nights≻ by Noa-․ This map holds many memories for me․ Unfortunately‚ when Noa deleted their account‚ all their works disappeared along with it․ Though I'll never und",
+                worldDescription
+            )
+        ).toBe('');
+    });
+
+    it('keeps a description the host wrote, with VRChat symbols restored', () => {
+        expect(
+            customInstanceDescription(
+                'Chill and sleepǃ Mics off after 2am․',
+                worldDescription
+            )
+        ).toBe('Chill and sleep! Mics off after 2am.');
     });
 });

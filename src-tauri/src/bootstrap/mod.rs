@@ -8,6 +8,7 @@ mod setup;
 mod shared;
 pub(crate) mod sidebar_auto_hide;
 pub(crate) mod tray_shortcut;
+mod webview_crash;
 mod window;
 
 pub(crate) use adapters::block_on_runtime_task;
@@ -18,17 +19,17 @@ pub(crate) use notification::{
     show_background_mode_started_notification, tray_realtime_reconnecting_label,
 };
 pub use protocol::{
-    background_image_protocol_response, screenshot_protocol_response,
-    screenshot_thumbnail_protocol_response,
+    background_image_protocol_response, recap_audio_protocol_response,
+    screenshot_protocol_response, screenshot_thumbnail_protocol_response,
 };
 pub use setup::{
     app_update_build_badge, app_update_build_label, app_update_check_disabled,
     configure_webview2_environment, init_error_logging, init_tls_crypto_provider,
     setup_app_with_data_dir, updater_public_key,
 };
-pub(crate) use window::rebuild_main_window;
 pub use window::{
     capture_background_resume_route, destroy_main_window_for_background_mode, ensure_main_window,
     refresh_tray_menu, restore_foreground_window_from_background_mode,
     start_background_mode_for_current_session,
 };
+pub(crate) use window::{rebuild_main_window, MAIN_WINDOW_STATE_FLAGS};

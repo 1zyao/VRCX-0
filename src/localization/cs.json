@@ -4,9 +4,6 @@
         "dashboard_description": "Přidejte si nejčastěji používané přehledy, abyste je měli po ruce na jednom místě.",
         "theme_catalog_title": "Momentálně nejsou dostupné žádné motivy",
         "theme_catalog_description": "Komunitní motivy se zde zobrazí, jakmile bude katalog dostupný.",
-        "installed_themes_title": "Zatím nejsou nainstalované žádné komunitní motivy",
-        "installed_themes_description": "Vyberte si motiv z katalogu a dejte VRCX-0 nový vzhled.",
-        "browse_themes": "Procházet motivy",
         "app_launcher_title": "Vyberte, co se spustí s VRChatem",
         "app_launcher_description": "Přidejte aplikaci nebo zástupce a určete, kdy se má otevřít.",
         "app_launcher_selection_title": "Vyberte aplikaci nebo zástupce",
@@ -67,7 +64,7 @@
         "prints_description": "Printy vytvořené ve VRChatu se zobrazí zde.",
         "world_screenshots_description": "Snímky obrazovky pořízené v tomto světě se zobrazí zde.",
         "schedule_rules_title": "Zatím žádná časová pravidla",
-        "schedule_rules_description": "Přidejte časová pravidla pro automatickou změnu stavu nebo stavové zprávy.",
+        "schedule_rules_description": "Přidejte časová pravidla pro automatickou změnu stavu, stavové zprávy nebo zájmen.",
         "context_rules_title": "Zatím žádná pravidla pro instance",
         "context_rules_description": "Přidejte pravidla, která upraví stav podle instance, světa nebo přítomných přátel."
     },
@@ -634,7 +631,8 @@
             "two_factor": "Opětovné přihlášení vyžaduje kód dvoufázového ověření",
             "storage_failed": "Nemůže ukládat záznamy, například kvůli plnému disku",
             "recovered": "Po problému znovu zaznamenává",
-            "records_dropped": "Kvůli limitu úložiště byly smazány dosud nedoplněné záznamy"
+            "records_dropped": "Kvůli limitu úložiště byly smazány dosud nedoplněné záznamy",
+            "update_available": "Vyšla novější verze záznamníku"
         },
         "webhook_format_text": "Prostý text",
         "webhook_url": "URL webhooku",
@@ -661,6 +659,13 @@
             "totp": "Ověřovací aplikace",
             "otp": "Záložní kód",
             "emailOtp": "Kód z e-mailu"
+        },
+        "update": {
+            "available": "Je k dispozici záznamník {version}",
+            "up_to_date": "Aktuální",
+            "legacy": "Tento záznamník je příliš starý na kontrolu aktualizací. Jednou ho aktualizujte",
+            "docker": "Znovu spusťte instalační skript ve složce instalace, nebo tam spusťte příkaz níže. Na NAS znovu stáhněte image ve správci kontejnerů.",
+            "download": "Stáhněte novou verzi a nahraďte jí současný soubor:"
         },
         "health": {
             "unreachable": "Záznamník je nedostupný",
@@ -1916,8 +1921,8 @@
                 "failed_to_search_worlds": "Nepodařilo se vyhledat světy",
                 "failed_to_search_groups": "Nepodařilo se vyhledat skupiny",
                 "failed_to_search_avatars": "Nepodařilo se vyhledat avatary",
-                "avatar_provider_blocked": "Server poskytovatele avatarů požadavek zablokoval (HTTP {{status}}). Zkuste to později nebo vyberte jiného poskytovatele.",
-                "avatar_search_http_error": "Nepodařilo se vyhledat avatary (HTTP {{status}})",
+                "avatar_provider_blocked": "Server poskytovatele avatarů požadavek zablokoval (HTTP {status}). Zkuste to později nebo vyberte jiného poskytovatele.",
+                "avatar_search_http_error": "Nepodařilo se vyhledat avatary (HTTP {status})",
                 "failed_to_save_avatar_provider": "Nepodařilo se uložit poskytovatele avatarů",
                 "failed_to_load_hot_worlds": "Nepodařilo se načíst populární světy"
             }
@@ -2262,9 +2267,6 @@
             },
             "loading": {
                 "loading_emojis": "Načítání emoji"
-            },
-            "label": {
-                "notifications_in_view": "{total} oznámení v zobrazení"
             },
             "feed": {
                 "today": "Dnes",
@@ -2613,7 +2615,7 @@
                 "invite_request_auto_reply": "Automatická odpověď na žádosti o pozvání",
                 "invite_request_auto_reply_description": "Automaticky zvát schválené přátele, kteří žádají o vstup",
                 "schedule_rules": "Pravidla plánu",
-                "schedule_rules_description": "Časová okna mohou měnit stav, stavovou zprávu, nebo obojí.",
+                "schedule_rules_description": "Časová okna mohou měnit stav, stavovou zprávu a zájmena.",
                 "add_rule": "Přidat pravidlo",
                 "scheduled_presence_default": "Naplánovaný stav",
                 "schedule_rule_default": "Pravidlo plánu",
@@ -2635,12 +2637,13 @@
                 "restore_previous_status_description": "Vrátí stav po skončení časového okna. Vypnutím zachováte naplánované hodnoty.",
                 "status": "Stav",
                 "signature": "Stavová zpráva",
+                "pronouns": "Zájmena",
                 "do_not_change": "Neměnit",
                 "remove_schedule_rule": "Odebrat pravidlo plánu",
                 "remove_room_rule": "Odebrat pravidlo instance",
                 "no_schedule_rules": "Nejsou nastavena žádná pravidla plánu.",
                 "room_social_rules": "Vlastní pravidla instance a přátel",
-                "room_social_rules_description": "Další pravidla mohou měnit stav nebo stavovou zprávu podle priority.",
+                "room_social_rules_description": "Další pravidla mohou podle priority měnit stav, stavovou zprávu nebo zájmena.",
                 "when": "Kdy",
                 "friend_groups": "Skupiny přátel",
                 "world_groups": "Skupiny oblíbených světů",
@@ -3190,7 +3193,12 @@
                 "interaction": {
                     "header": "Interakce",
                     "auto_decline_friend_requests": "Automaticky odmítat žádosti o přátelství od lidí, které jste nepotkali",
-                    "auto_decline_friend_requests_description": "Odmítne žádost o přátelství, pokud záznam hry ve VRCX-0 neobsahuje žádný společný pobyt s odesílatelem ve stejné instanci. Setkání z doby před používáním VRCX-0 nebo s vypnutým záznamem hry se nezaznamenávají, takže může být odmítnut i někdo, koho jste už potkali."
+                    "auto_decline_friend_requests_description": "Odmítne žádost o přátelství, pokud záznam hry ve VRCX-0 neobsahuje žádný společný pobyt s odesílatelem ve stejné instanci. Setkání z doby před používáním VRCX-0 nebo s vypnutým záznamem hry se nezaznamenávají, takže může být odmítnut i někdo, koho jste už potkali.",
+                    "auto_decline_group_invites": "Automaticky odmítat pozvánky do skupin",
+                    "auto_decline_group_invites_description": "Odmítne pozvánky do skupin hned po doručení, stejně jako tlačítko Odmítnout ve VRChatu. Pozvánek doručených, když VRCX-0 neběží, se nedotkne.",
+                    "auto_decline_group_invites_off": "Vypnuto",
+                    "auto_decline_group_invites_non_friends": "Od lidí mimo přátele",
+                    "auto_decline_group_invites_everyone": "Od všech"
                 },
                 "favorites": {
                     "header": "Oblíbené"
@@ -3729,7 +3737,7 @@
                     "header": "Discord Presence",
                     "enable": "Povolit",
                     "enable_tooltip": "Recommended to disable Rich Presence in VRChat config.json to stop it from conflicting",
-                    "instance_type_player_count": "Instance type/player count",
+                    "instance_type_player_count": "Typ instance",
                     "join_button": "Tlačítko Join",
                     "join_button_description": "Zobrazuje se pouze ve veřejných instancích.",
                     "show_details_in_private": "Show world details in private",
@@ -3737,7 +3745,13 @@
                     "show_current_platform": "Zobrazit aktuální platformu",
                     "world_integration": "Zobrazit, co se přehrává",
                     "world_integration_tooltip": "Zobrazí ve stavu na Discordu přehrávané video a jeho průběh. Funguje v Popcorn Palace, PyPyDance, VRDancing a LS Media a ve světech, jejichž přehrávač podporuje informace o přehrávání z ProTV",
-                    "display_world_name_as_discord_status": "Použít název světa jako aktivitu"
+                    "display_world_name_as_discord_status": "Použít název světa jako aktivitu",
+                    "show_player_count": "Zobrazit počet hráčů",
+                    "listening_mode": "Režim poslechu",
+                    "listening_mode_description": "Zobrazí váš stav jako „Poslouchá VRChat“ a pod údaje o instanci přidá vlastní řádek textu. Média přehrávaná v podporovaných světech mají dál přednost.",
+                    "listening_text": "Vlastní text",
+                    "listening_text_description": "V režimu poslechu se zobrazí na samostatném řádku, například žánr nebo atmosféra vaší akce. Až 128 znaků.",
+                    "listening_text_placeholder": "House, Techno, Open Bar"
                 },
                 "rpc": {
                     "vr": "VR",
@@ -3807,7 +3821,7 @@
                             "status_account_mismatch_skipped": "Patří jinému účtu · přeskočeno",
                             "status_live_file": "VRChat do souboru zapisuje · ukončete hru a zkuste to znovu",
                             "status_unreadable": "Soubor nelze přečíst",
-                            "inserted": "Importované záznamy: {{count}}",
+                            "inserted": "Importované záznamy: {count}",
                             "nothing_new": "Všechny záznamy již existují",
                             "unverified_warning": "Některé logy neobsahují údaje o přihlášeném účtu. Pokud pocházejí z vašeho účtu, zaškrtněte volbu níže a budou zahrnuty. Pokud to nelze potvrdit, ponechte volbu nezaškrtnutou; záznamy jiného účtu by narušily vaši historii.",
                             "confirm_unverified": "Potvrzuji, že tyto logy pocházejí z mého účtu",
@@ -4278,7 +4292,8 @@
                 "no_group_selected": "Není vybrána žádná skupina"
             },
             "description": {
-                "this_user": "tohoto uživatele"
+                "this_user": "tohoto uživatele",
+                "not_friend": "Není přítel"
             },
             "error": {
                 "world_details_unavailable": "Podrobnosti o světě nejsou dostupné.",
@@ -4361,17 +4376,20 @@
         },
         "community_themes": {
             "tabs": {
-                "browse": "Procházet",
-                "installed": "Nainstalováno"
+                "all": "Vše",
+                "installed": "Nainstalováno",
+                "updates": "Aktualizace"
             },
+            "search_placeholder": "Hledat motivy",
             "status": {
                 "active": "Aktivní",
                 "installed": "Nainstalováno",
-                "tested_with_older": "Testováno s {version}; v této verzi nemusí vypadat správně"
+                "update_available": "Dostupná aktualizace",
+                "tested_with": "Testováno s {version}",
+                "mode_switch": "Světlý i tmavý"
             },
             "field": {
                 "name": "Název",
-                "author": "Autor",
                 "version": "Verze",
                 "tested_with": "Testováno s",
                 "downloads": "Stažení",
@@ -4384,6 +4402,9 @@
             "action": {
                 "install": "Nainstalovat a povolit",
                 "update": "Aktualizovat",
+                "update_all": "Aktualizovat vše",
+                "check_updates": "Zkontrolovat aktualizace",
+                "view_on_github": "Zobrazit na GitHubu",
                 "enable_theme": "Povolit motiv",
                 "disable_theme": "Zakázat motiv",
                 "delete_theme": "Smazat motiv",
@@ -4394,12 +4415,7 @@
                 "contribute_tooltip": "Zobrazit na GitHubu pokyny pro tvorbu a odesílání motivů."
             },
             "browse": {
-                "empty": "V katalogu zatím nejsou žádné komunitní motivy."
-            },
-            "installed": {
-                "header": "Nainstalovaný motiv",
-                "empty": "Zatím není nainstalován žádný komunitní motiv.",
-                "accent_controlled": "Tento komunitní motiv ovládá zvýrazňující barvy, takže je vestavěný výběr barvy zakázán."
+                "no_results": "Hledání neodpovídá žádný motiv."
             },
             "override": {
                 "placeholder": ":root {\n  --vrcx-0-main-content-surface: transparent;\n}"
@@ -4427,9 +4443,11 @@
                 "override_disabled": "Vlastní CSS bylo zakázáno.",
                 "override_cleared": "Upravené CSS bylo vymazáno.",
                 "disable_failed": "Aktualizace nastavení komunitního motivu se nezdařila.",
-                "update_available": "Je k dispozici nová verze motivu {{name}}",
-                "theme_updated": "Komunitní motiv byl aktualizován na verzi {{version}}.",
-                "update_failed": "Aktualizace komunitního motivu se nezdařila."
+                "update_available": "Je k dispozici nová verze motivu {name}",
+                "theme_updated": "Komunitní motiv byl aktualizován na verzi {version}.",
+                "update_failed": "Aktualizace komunitního motivu se nezdařila.",
+                "all_updated": "Komunitní motivy byly aktualizovány.",
+                "check_failed": "Aktualizace motivů se nepodařilo zkontrolovat."
             },
             "confirm": {
                 "delete_theme_title": "Smazat tento motiv?",
@@ -4460,7 +4478,7 @@
                 "custom": "Vlastní",
                 "hex_label": "Hexadecimální kód barvy",
                 "override_theme": "Přepsat barvu motivu",
-                "provided_by_theme": "Určuje komunitní motiv „{{name}}“",
+                "provided_by_theme": "Určuje komunitní motiv „{name}“",
                 "override_hint": "Vaše barva nemusí ladit s barvami motivu"
             },
             "custom_css": {
@@ -4489,7 +4507,6 @@
         "background_image": {
             "settings": {
                 "header": "Obrázek na pozadí",
-                "apod_note": "NASA APOD používá pouze obrázky bez uvedeného autorského práva.",
                 "folder_recursive_note": "Zahrnuty jsou také obrázky v podsložkách.",
                 "current_image": "Aktuální obrázek",
                 "image_count": "{count} obrázků",
@@ -4675,16 +4692,28 @@
             "title": "Moje skupiny",
             "description": "Spravujte skupiny, ve kterých jste: pořadí ve hře, viditelnost na profilu a odchod ze skupiny.",
             "group_count": "Skupin: {count}",
-            "edit_mode": "Upravit",
-            "exit_edit_mode": "Hotovo",
+            "group_by": "Seskupit podle",
+            "group_by_ownership": "Podle vlastnictví",
+            "group_by_visibility": "Podle viditelnosti",
+            "reorder_mode": "Seřadit",
+            "reorder_done": "Hotovo",
+            "reorder_title": "Pořadí ve hře",
             "section_own": "Vlastní skupiny",
             "section_joined": "Skupiny, ve kterých jste členem",
+            "section_visible": "Viditelné všem",
+            "section_friends": "Viditelné přátelům",
+            "section_hidden": "Skryté",
             "section_pending": "Pozvánky a žádosti",
             "section_blocked": "Zablokované skupiny",
-            "order_hint": "Přetažením skupin nastavíte pořadí, v jakém se zobrazují ve VRChatu.",
+            "order_hint": "Přetáhněte skupiny nebo je přesuňte na začátek či na konec. Změny se uloží po kliknutí na Hotovo.",
+            "order_search_hint": "Během hledání lze skupiny přesouvat jen na začátek nebo na konec.",
+            "move_to_top": "Přesunout na začátek",
+            "move_to_bottom": "Přesunout na konec",
+            "drag_handle": "Přetažením přesunete {name}",
             "order_game_running": "VRChat běží. Změny pořadí mohou být při ukončení hry přepsány.",
             "order_unavailable": "Pořadí skupin není k dispozici: {reason}",
             "order_unavailable_reason_fallback": "Nastavení VRChatu v tomto systému nelze načíst.",
+            "order_load_failed": "Pořadí skupin ve hře se nepodařilo načíst.",
             "order_save_failed": "Pořadí skupin ve hře se nepodařilo uložit.",
             "row_actions": "Akce skupiny",
             "leave": "Opustit",
@@ -4717,7 +4746,8 @@
         "alertdialog": {
             "ok": "OK",
             "cancel": "Zrušit",
-            "confirm": "Potvrdit"
+            "confirm": "Potvrdit",
+            "details": "Podrobnosti"
         },
         "app_launcher": {
             "header": "Spouštěč aplikací",
@@ -6039,6 +6069,12 @@
                     "favorite": "Oblíbení avataři"
                 }
             },
+            "profile": {
+                "toggle": "Spouštěcí profil",
+                "input": "Číslo profilu",
+                "hint": "Spustí další klient VRChatu s --profile. Každý profil si pamatuje vlastní přihlášení. Nahrazuje --profile ze spouštěcích možností. Nezadávejte --profile do spouštěcích možností Steamu; VRCX-0 ho nevidí.",
+                "already_running": "Profil {profile} už běží. Dalším spuštěním by se tento klient odhlásil."
+            },
             "tile": {
                 "vr": "VR",
                 "desktop": "Desktop",
@@ -6611,8 +6647,7 @@
             "description": {
                 "select_an_instance_row_to_view_its_details": "Vyberte návštěvu a zobrazte její podrobnosti",
                 "instance_details": "Podrobnosti instance",
-                "open_instance_details": "Otevřít podrobnosti instance",
-                "details": "Podrobnosti"
+                "open_instance_details": "Otevřít podrobnosti instance"
             },
             "loading": {
                 "loading_instance_details": "Načítání podrobností instance"
@@ -6624,13 +6659,12 @@
             },
             "label": {
                 "showing_recent_only": "Zobrazeno posledních {count} návštěv — otevřít celou historii",
+                "showing_recent_count": "Zobrazeno posledních {count} návštěv",
                 "search_limited_to_recent": "Prohledává se posledních {count} návštěv — hledat v celé historii",
                 "players_count": "{count} hráčů",
                 "recorded_instance_visits": "zaznamenaných návštěv instance",
                 "recorded_instance_visits_count": "{count} zaznamenaných návštěv instance.",
-                "rows": "Řádky",
                 "location": "Lokace",
-                "page": "Stránka",
                 "sort_by": "Seřadit podle",
                 "sort_descending": "Seřadit sestupně"
             },
@@ -6641,6 +6675,9 @@
         },
         "group_member_moderation": {
             "filter_type": "Typ filtru",
+            "date_range": "Rozsah dat",
+            "clear_user_filter": "Zrušit filtr uživatele",
+            "group_history": "Zobrazit historii ve skupině",
             "members": "Členové",
             "bans": "Zákazy",
             "invites": "Pozvánky",
@@ -7536,7 +7573,6 @@
             "instance_creator": "Tvůrce instance",
             "avatars": "Avatary",
             "time": "Čas",
-            "action": "Akce",
             "joined": "Připojen(a)",
             "left": "Odešel(odešla)"
         },
@@ -7950,8 +7986,10 @@
     "repository": {
         "sqlite_repository": {
             "modal": {
-                "please_repair_or_delete_your_database_file_by_fo": "Opravte nebo odstraňte soubor databáze. Podrobnosti najdete v pokynech VRCX-0 k opravě databáze.",
-                "your_database_is_corrupted": "Vaše databáze je poškozená",
+                "database_corrupted_title": "Chyba při čtení databáze",
+                "database_corrupted_description": "VRCX-0 nedokázal přečíst část databáze. Pokud vše vypadá normálně, můžete pokračovat, ale teď si zálohujte data. Pokud se to opakuje, pošlete nám podrobnosti níže.",
+                "open_backup_tools": "Otevřít zálohování",
+                "not_now": "Teď ne",
                 "disk_full_description": "Disk obsahující databázi je plný",
                 "disk_full_title": "Disk s databází je plný",
                 "database_locked_description": "Zavřete prosím ostatní aplikace, které mohou soubor databáze používat",

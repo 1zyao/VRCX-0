@@ -46,7 +46,6 @@ impl TelemetryOfflineRecord {
 #[derive(Clone, Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct TelemetryConfigSnapshot {
-    pub auto_accept_invite_requests: String,
     pub theme_mode: String,
     pub db_size_bucket: String,
     pub feed_rows_bucket: String,
@@ -89,6 +88,8 @@ pub struct RouteUsageEntry {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub landings: Option<u32>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub navigated_dwell_ms: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub details: Option<Vec<TelemetryErrorDetail>>,
 }
 
@@ -130,6 +131,7 @@ pub struct LongFrameEntry {
     pub route: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub dialog: Option<String>,
+    pub game_running: bool,
     #[serde(flatten)]
     pub stats: SlowDurationStats,
 }

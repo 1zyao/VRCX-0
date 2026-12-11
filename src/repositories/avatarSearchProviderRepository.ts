@@ -22,7 +22,6 @@ type AvatarSearchProviderResult = {
     provider: string;
     query: string;
     status: number;
-    raw: unknown;
 };
 
 interface SaveConfigInput {
@@ -107,14 +106,6 @@ function buildProviderSearchUrl(providerUrl: string, query: string): string {
     url.searchParams.set('search', query);
     url.searchParams.set('n', '5000');
     return url.toString();
-}
-
-function parseResponse(data: unknown): unknown {
-    if (typeof data === 'string') {
-        return safeJsonParse(data);
-    }
-
-    return data;
 }
 
 function publishAvatarSearchProviderConfig(
@@ -266,17 +257,6 @@ async function saveSelectedProvider(provider: string): Promise<string> {
     return normalizedProvider;
 }
 
-async function getVrcxId(): Promise<string> {
-    let id = normalizeString(await configRepository.getString('id', ''));
-    if (!id) {
-        id = globalThis.crypto?.randomUUID?.() || '';
-        if (id) {
-            await configRepository.setString('id', id);
-        }
-    }
-    return id;
-}
-
 async function search({
     provider,
     query
@@ -292,31 +272,21 @@ async function search({
         );
     }
 
-    const [url, vrcxId] = await Promise.all([
-        Promise.resolve(
-            buildProviderSearchUrl(normalizedProvider, normalizedQuery)
-        ),
-        getVrcxId()
-    ]);
-
     const response = await commands.appExternalApiAvatarSearchGet({
-        url,
-        vrcxId
+        url: buildProviderSearchUrl(normalizedProvider, normalizedQuery)
     });
-    const json = parseResponse(response.data);
-
     if (response.status !== 200) {
         throw new AvatarProviderHttpError(
             response.status,
             response.serverBlocked
         );
     }
-    if (!Array.isArray(json)) {
+    if (!response.avatars) {
         throw new Error('Avatar provider returned an unsupported response.');
     }
 
     const avatars = new Map<string, AvatarProfileRecord>();
-    for (const item of json) {
+    for (const item of response.avatars) {
         const avatar = normalizeAvatarProviderItem(isRecord(item) ? item : {});
         if (avatar.id && !avatars.has(avatar.id)) {
             avatars.set(avatar.id, avatar);
@@ -327,8 +297,7 @@ async function search({
         avatars: Array.from(avatars.values()),
         provider: normalizedProvider,
         query: normalizedQuery,
-        status: response.status,
-        raw: response.raw
+        status: response.status
     };
 }
 
@@ -336,7 +305,6 @@ const avatarSearchProviderRepository = Object.freeze({
     getConfig,
     saveConfig,
     saveSelectedProvider,
-    getVrcxId,
     search
 });
 

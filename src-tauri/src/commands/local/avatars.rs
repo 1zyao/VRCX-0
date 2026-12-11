@@ -1,5 +1,7 @@
 #![allow(non_snake_case)]
 
+use std::collections::HashMap;
+
 use serde_json::Value;
 use tauri::State;
 
@@ -29,6 +31,19 @@ pub async fn app__avatar_get(
 
 #[tauri::command]
 #[specta::specta]
+pub async fn app__avatar_resolve_summaries(
+    state: State<'_, AppState>,
+    avatar_ids: Vec<String>,
+) -> Result<HashMap<String, vrcx_0_core::json::RawJson>, AppError> {
+    Ok(state
+        .runtime_host()
+        .local_data()
+        .avatar_resolve_summaries(avatar_ids)
+        .await)
+}
+
+#[tauri::command]
+#[specta::specta]
 pub async fn app__avatar_find_by_image_url(
     state: State<'_, AppState>,
     image_url: String,
@@ -53,32 +68,32 @@ pub async fn app__avatar_history_clear(
     .await
 }
 
-#[tauri::command(async)]
+#[tauri::command]
 #[specta::specta]
-pub fn app__avatar_history_list(
+pub async fn app__avatar_history_list(
     state: State<'_, AppState>,
     user_id: String,
     limit: i64,
 ) -> Result<Vec<AvatarCacheOutput>, AppError> {
-    state
-        .runtime_host()
-        .local_data()
-        .avatar_history_list(user_id, limit)
-        .map_err(AppError::from)
+    let local_data = state.runtime_host().local_data().clone();
+    run_blocking("avatar history list", move || {
+        local_data.avatar_history_list(user_id, limit)
+    })
+    .await
 }
 
-#[tauri::command(async)]
+#[tauri::command]
 #[specta::specta]
-pub fn app__avatar_usage_ranking(
+pub async fn app__avatar_usage_ranking(
     state: State<'_, AppState>,
     user_id: String,
     limit: i64,
 ) -> Result<Vec<AvatarUsageRow>, AppError> {
-    state
-        .runtime_host()
-        .local_data()
-        .avatar_usage_ranking(user_id, limit)
-        .map_err(AppError::from)
+    let local_data = state.runtime_host().local_data().clone();
+    run_blocking("avatar usage ranking", move || {
+        local_data.avatar_usage_ranking(user_id, limit)
+    })
+    .await
 }
 
 #[tauri::command]
@@ -140,14 +155,16 @@ pub fn app__avatar_tag_update_color(
         .map_err(AppError::from)
 }
 
-#[tauri::command(async)]
+#[tauri::command]
 #[specta::specta]
-pub fn app__avatar_tags_distinct(state: State<'_, AppState>) -> Result<Vec<String>, AppError> {
-    state
-        .runtime_host()
-        .local_data()
-        .avatar_tags_distinct()
-        .map_err(AppError::from)
+pub async fn app__avatar_tags_distinct(
+    state: State<'_, AppState>,
+) -> Result<Vec<String>, AppError> {
+    let local_data = state.runtime_host().local_data().clone();
+    run_blocking("avatar tags distinct", move || {
+        local_data.avatar_tags_distinct()
+    })
+    .await
 }
 
 #[tauri::command(async)]
@@ -163,14 +180,13 @@ pub fn app__avatar_tags_get(
         .map_err(AppError::from)
 }
 
-#[tauri::command(async)]
+#[tauri::command]
 #[specta::specta]
-pub fn app__avatar_tags_list(state: State<'_, AppState>) -> Result<Vec<AvatarTagOutput>, AppError> {
-    state
-        .runtime_host()
-        .local_data()
-        .avatar_tags_list()
-        .map_err(AppError::from)
+pub async fn app__avatar_tags_list(
+    state: State<'_, AppState>,
+) -> Result<Vec<AvatarTagOutput>, AppError> {
+    let local_data = state.runtime_host().local_data().clone();
+    run_blocking("avatar tags list", move || local_data.avatar_tags_list()).await
 }
 
 #[tauri::command(async)]
@@ -228,15 +244,15 @@ pub fn app__avatar_time_spent_get(
         .map_err(AppError::from)
 }
 
-#[tauri::command(async)]
+#[tauri::command]
 #[specta::specta]
-pub fn app__avatar_time_spent_list(
+pub async fn app__avatar_time_spent_list(
     state: State<'_, AppState>,
     user_id: String,
 ) -> Result<Vec<AvatarTimeSpentOutput>, AppError> {
-    state
-        .runtime_host()
-        .local_data()
-        .avatar_time_spent_list(user_id)
-        .map_err(AppError::from)
+    let local_data = state.runtime_host().local_data().clone();
+    run_blocking("avatar time spent list", move || {
+        local_data.avatar_time_spent_list(user_id)
+    })
+    .await
 }

@@ -1,16 +1,22 @@
 // @vitest-environment jsdom
 
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => {
     const favoriteState: {
         favoriteFriendIds: string[];
-        localFriendFavorites: Record<string, unknown>;
+        favoriteFriendGroups: { key: string; name: string }[];
+        localFriendFavoriteGroups: { id: string; name: string }[];
+        localFriendFavorites: Record<string, string[]>;
+        remoteFavoritesByObjectId: Record<string, { $groupKey: string }>;
     } = {
         favoriteFriendIds: [],
-        localFriendFavorites: {}
+        favoriteFriendGroups: [],
+        localFriendFavoriteGroups: [],
+        localFriendFavorites: {},
+        remoteFavoritesByObjectId: {}
     };
     return {
         favoriteState,
@@ -124,6 +130,41 @@ describe('DashboardGameLogWidget', () => {
         await waitFor(() => {
             expect(mocks.queryGameLog).toHaveBeenCalledTimes(2);
         });
+    });
+
+    it('coalesces refresh events that arrive while a query is running', async () => {
+        const config = { filters: [] };
+        const renderWidget = () => (
+            <MemoryRouter>
+                <DashboardGameLogWidget config={config} />
+            </MemoryRouter>
+        );
+        let resolveRunning: (rows: unknown[]) => void = () => {};
+        mocks.queryGameLog.mockReturnValueOnce(
+            new Promise((resolve) => {
+                resolveRunning = resolve;
+            })
+        );
+        const { rerender } = render(renderWidget());
+        await waitFor(() => {
+            expect(mocks.queryGameLog).toHaveBeenCalledTimes(1);
+        });
+
+        for (let count = 1; count <= 3; count += 1) {
+            mocks.throttledValue = count;
+            rerender(renderWidget());
+        }
+        expect(mocks.queryGameLog).toHaveBeenCalledTimes(1);
+
+        await act(async () => {
+            resolveRunning([]);
+        });
+
+        await waitFor(() => {
+            expect(mocks.queryGameLog).toHaveBeenCalledTimes(2);
+        });
+        await act(async () => {});
+        expect(mocks.queryGameLog).toHaveBeenCalledTimes(2);
     });
 
     it('uses session-style day grouping and localized event labels', async () => {

@@ -1,7 +1,9 @@
+use std::collections::HashMap;
 use std::time::Duration;
 
 use tauri::menu::{CheckMenuItem, Menu, MenuItem, Submenu};
-use tauri::{Manager, WebviewWindowBuilder};
+use tauri::{Manager, PhysicalPosition, PhysicalSize, WebviewWindowBuilder};
+use tauri_plugin_window_state::{AppHandleExt, StateFlags, WindowExt};
 
 use crate::error::AppError;
 use crate::state::{AppState, BACKGROUND_MODE_RESUME_ROUTE_STORAGE_KEY};
@@ -19,6 +21,17 @@ use super::{
 
 const MAIN_WINDOW_REBUILD_DESTROY_TIMEOUT: Duration = Duration::from_secs(2);
 const MAIN_WINDOW_REBUILD_DESTROY_POLL_INTERVAL: Duration = Duration::from_millis(50);
+
+pub(crate) const MAIN_WINDOW_STATE_FLAGS: StateFlags = StateFlags::SIZE
+    .union(StateFlags::POSITION)
+    .union(StateFlags::MAXIMIZED)
+    .union(StateFlags::FULLSCREEN);
+
+#[derive(serde::Deserialize)]
+struct SavedWindowSize {
+    width: u32,
+    height: u32,
+}
 
 #[cfg(target_os = "windows")]
 const WINDOW_CHROME_STATE_EVENT: &str = "windowChromeState";
@@ -267,9 +280,11 @@ pub(super) fn create_main_window(
         if !system_frame {
             builder = builder.transparent(true).shadow(false);
         }
-        builder = builder.initialization_script(format!(
-            "window.__VRCX_SYSTEM_WINDOW_FRAME__ = {system_frame};"
-        ));
+        builder = builder
+            .initialization_script(format!(
+                "window.__VRCX_SYSTEM_WINDOW_FRAME__ = {system_frame};"
+            ))
+            .browser_accelerator_keys(cfg!(feature = "devtools"));
     }
     #[cfg(target_os = "macos")]
     {
@@ -301,8 +316,16 @@ pub(super) fn create_main_window(
     }
     builder = builder.browser_extensions_enabled(false);
 
+    if let Err(error) = app.save_window_state(MAIN_WINDOW_STATE_FLAGS) {
+        tracing::warn!(
+            ?error,
+            "failed to save window state before creating main window"
+        );
+    }
     let main_window = builder.build()?;
+    restore_main_window_state(&main_window);
     super::sidebar_auto_hide::attach(&main_window);
+    super::webview_crash::attach(&main_window);
     #[cfg(target_os = "windows")]
     if let Ok(handle) = main_window.hwnd() {
         vrcx_0_host_desktop::window_icon::apply_window_icon(handle.0 as isize);
@@ -314,6 +337,60 @@ pub(super) fn create_main_window(
     #[cfg(not(target_os = "windows"))]
     let _ = main_window;
     Ok(())
+}
+
+fn restore_main_window_state(window: &tauri::WebviewWindow) {
+    let mut flags = MAIN_WINDOW_STATE_FLAGS;
+    if let Some(saved) = saved_main_window_size(window.app_handle()) {
+        let monitors = window.available_monitors().unwrap_or_default();
+        let fits = size_fits_monitors(
+            PhysicalSize::new(saved.width, saved.height),
+            monitors
+                .iter()
+                .map(|monitor| (*monitor.position(), *monitor.size())),
+        );
+        if !fits {
+            tracing::warn!(
+                width = saved.width,
+                height = saved.height,
+                "ignoring saved main window size that exceeds every monitor"
+            );
+            flags.remove(StateFlags::SIZE);
+        }
+    }
+    if let Err(error) = window.restore_state(flags) {
+        tracing::warn!(?error, "failed to restore main window state");
+    }
+}
+
+fn saved_main_window_size(app: &tauri::AppHandle) -> Option<SavedWindowSize> {
+    let path = app.path().app_config_dir().ok()?.join(app.filename());
+    let bytes = std::fs::read(path).ok()?;
+    let mut states: HashMap<String, SavedWindowSize> = serde_json::from_slice(&bytes).ok()?;
+    states.remove("main")
+}
+
+fn size_fits_monitors(
+    size: PhysicalSize<u32>,
+    monitors: impl IntoIterator<Item = (PhysicalPosition<i32>, PhysicalSize<u32>)>,
+) -> bool {
+    let bounds = monitors
+        .into_iter()
+        .map(|(position, size)| {
+            let left = i64::from(position.x);
+            let top = i64::from(position.y);
+            (
+                left,
+                top,
+                left + i64::from(size.width),
+                top + i64::from(size.height),
+            )
+        })
+        .reduce(|a, b| (a.0.min(b.0), a.1.min(b.1), a.2.max(b.2), a.3.max(b.3)));
+    let Some((left, top, right, bottom)) = bounds else {
+        return true;
+    };
+    i64::from(size.width) <= right - left && i64::from(size.height) <= bottom - top
 }
 
 #[cfg(target_os = "windows")]
@@ -414,31 +491,19 @@ pub(super) fn configure_windows_webview_settings(app: &tauri::AppHandle) {
 pub(super) fn configure_tray(app: &tauri::App, state: &AppState) -> Result<(), tauri::Error> {
     #[cfg(target_os = "linux")]
     {
-        if !appindicator_available(|name| unsafe { libloading::Library::new(name) }.is_ok()) {
-            tracing::warn!(
-                "system tray disabled: libayatana-appindicator3 or libappindicator3 is not installed"
-            );
-            return Ok(());
-        }
         let mut tray = tauri::tray::TrayIconBuilder::with_id("main").tooltip("VRCX-0");
         if let Some(icon) = crate::commands::host::window::tray_icon_image(false) {
             tray = tray.icon(icon.clone());
         }
-        tray.build(app)?;
+        if let Err(error) = tray.build(app) {
+            tracing::warn!(
+                ?error,
+                "system tray disabled: failed to create the tray icon"
+            );
+            return Ok(());
+        }
     }
     refresh_tray_menu(app.handle(), state)
-}
-
-#[cfg(any(target_os = "linux", test))]
-fn appindicator_available(can_load: impl Fn(&str) -> bool) -> bool {
-    [
-        "libayatana-appindicator3.so.1",
-        "libappindicator3.so.1",
-        "libayatana-appindicator3.so",
-        "libappindicator3.so",
-    ]
-    .into_iter()
-    .any(can_load)
 }
 
 pub fn refresh_tray_menu(app: &tauri::AppHandle, state: &AppState) -> Result<(), tauri::Error> {
@@ -611,23 +676,31 @@ pub fn refresh_tray_menu(app: &tauri::AppHandle, state: &AppState) -> Result<(),
 
 #[cfg(test)]
 mod tests {
-    use super::appindicator_available;
+    use tauri::{PhysicalPosition, PhysicalSize};
+
+    use super::size_fits_monitors;
 
     #[test]
-    fn appindicator_probe_reports_missing_when_no_library_loads() {
-        assert!(!appindicator_available(|_| false));
+    fn saved_size_must_fit_the_combined_monitor_bounds() {
+        let monitors = [
+            (PhysicalPosition::new(0, 0), PhysicalSize::new(1920, 1080)),
+            (
+                PhysicalPosition::new(1920, -200),
+                PhysicalSize::new(2560, 1440),
+            ),
+        ];
+        assert!(size_fits_monitors(PhysicalSize::new(4480, 1440), monitors));
+        assert!(!size_fits_monitors(
+            PhysicalSize::new(37232, 20144),
+            monitors
+        ));
+        assert!(!size_fits_monitors(PhysicalSize::new(4481, 1024), monitors));
+        assert!(!size_fits_monitors(PhysicalSize::new(1024, 1441), monitors));
     }
 
     #[test]
-    fn appindicator_probe_accepts_any_library_name_tray_icon_falls_back_to() {
-        for library in [
-            "libayatana-appindicator3.so.1",
-            "libappindicator3.so.1",
-            "libayatana-appindicator3.so",
-            "libappindicator3.so",
-        ] {
-            assert!(appindicator_available(|name| name == library), "{library}");
-        }
+    fn saved_size_is_kept_when_no_monitor_is_reported() {
+        assert!(size_fits_monitors(PhysicalSize::new(37232, 20144), []));
     }
 
     #[test]

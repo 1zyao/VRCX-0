@@ -109,8 +109,11 @@ fn interruptible_read_can_cancel_while_all_readers_are_busy() -> Result<(), Erro
         let DatabaseMode::Main(main) = &*inner else {
             panic!("expected main database");
         };
-        let _first = main.readers[0].lock().unwrap();
-        let _second = main.readers[1].lock().unwrap();
+        let _held: Vec<_> = main
+            .readers
+            .iter()
+            .map(|reader| reader.lock().unwrap())
+            .collect();
         ready_tx.send(()).unwrap();
         release_rx.recv().unwrap();
     });
@@ -137,6 +140,104 @@ fn interruptible_read_can_cancel_while_all_readers_are_busy() -> Result<(), Erro
         Err(Error::Database(ref message)) if message.contains("interrupted")
     ));
     assert!(wait_started.elapsed() < Duration::from_secs(1));
+    Ok(())
+}
+
+#[test]
+fn read_uses_an_idle_reader_while_another_reader_is_busy() -> Result<(), Error> {
+    let dir = TestDir::new("sqlite-idle-reader");
+    let db = Arc::new(DatabaseService::new(&dir.path.join("VRCX-0.sqlite3"))?);
+    let (ready_tx, ready_rx) = std::sync::mpsc::channel();
+    let (release_tx, release_rx) = std::sync::mpsc::channel();
+    let held_db = Arc::clone(&db);
+    let holder = std::thread::spawn(move || {
+        let inner = held_db.inner.read().unwrap();
+        let DatabaseMode::Main(main) = &*inner else {
+            panic!("expected main database");
+        };
+        let _first = main.readers[0].lock().unwrap();
+        ready_tx.send(()).unwrap();
+        release_rx.recv().unwrap();
+    });
+    ready_rx.recv().unwrap();
+
+    let (done_tx, done_rx) = std::sync::mpsc::channel();
+    let reader_db = Arc::clone(&db);
+    let reader = std::thread::spawn(move || {
+        let empty = HashMap::new();
+        for value in 0..4 {
+            let rows = reader_db.execute(&format!("SELECT {value}"), &empty);
+            done_tx.send(rows).unwrap();
+        }
+    });
+
+    for value in 0..4 {
+        let rows = done_rx.recv_timeout(Duration::from_secs(1));
+        assert_eq!(
+            rows.ok().and_then(Result::ok),
+            Some(vec![vec![serde_json::json!(value)]])
+        );
+    }
+    release_tx.send(()).unwrap();
+    holder.join().unwrap();
+    reader.join().unwrap();
+    Ok(())
+}
+
+#[test]
+fn blocked_read_takes_whichever_reader_frees_first() -> Result<(), Error> {
+    let dir = TestDir::new("sqlite-any-free-reader");
+    let db = Arc::new(DatabaseService::new(&dir.path.join("VRCX-0.sqlite3"))?);
+    let (ready_tx, ready_rx) = std::sync::mpsc::channel();
+    let (keep_tx, keep_rx) = std::sync::mpsc::channel::<usize>();
+    let (release_tx, release_rx) = std::sync::mpsc::channel();
+    let held_db = Arc::clone(&db);
+    let holder = std::thread::spawn(move || {
+        let inner = held_db.inner.read().unwrap();
+        let DatabaseMode::Main(main) = &*inner else {
+            panic!("expected main database");
+        };
+        let mut held: Vec<_> = main
+            .readers
+            .iter()
+            .map(|reader| Some(reader.lock().unwrap()))
+            .collect();
+        ready_tx.send(()).unwrap();
+        let keep = keep_rx.recv().unwrap();
+        for (index, guard) in held.iter_mut().enumerate() {
+            if index != keep {
+                guard.take();
+            }
+        }
+        release_rx.recv().unwrap();
+    });
+    ready_rx.recv().unwrap();
+
+    let first_choice = {
+        let inner = db.inner.read().unwrap();
+        let DatabaseMode::Main(main) = &*inner else {
+            panic!("expected main database");
+        };
+        main.next_reader.load(Ordering::Relaxed) % main.readers.len()
+    };
+    let (done_tx, done_rx) = std::sync::mpsc::channel();
+    let reader_db = Arc::clone(&db);
+    let reader = std::thread::spawn(move || {
+        done_tx
+            .send(reader_db.execute("SELECT 1", &HashMap::new()))
+            .unwrap();
+    });
+    std::thread::sleep(Duration::from_millis(20));
+    keep_tx.send(first_choice).unwrap();
+
+    let rows = done_rx.recv_timeout(Duration::from_secs(1));
+    release_tx.send(()).unwrap();
+    holder.join().unwrap();
+    reader.join().unwrap();
+    assert_eq!(
+        rows.ok().and_then(Result::ok),
+        Some(vec![vec![serde_json::json!(1)]])
+    );
     Ok(())
 }
 

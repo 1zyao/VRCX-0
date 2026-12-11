@@ -106,6 +106,59 @@ fn opening_cache_removes_absolute_thumbnail_paths_from_another_directory() -> Re
 }
 
 #[test]
+fn opening_a_corrupted_cache_rebuilds_it_empty() -> Result<()> {
+    let dir = TestDir::new("rebuild-on-open");
+    let db_path = dir.path.join("metadataCache.db");
+    std::fs::write(&db_path, vec![0xAB; 8192])?;
+
+    let cache = MetadataCacheDb::new(&db_path)?;
+    let root = "C:\\Shots";
+    store_entries(
+        &cache,
+        root,
+        &[library_entry(root, "C:\\Shots\\a.png", root, "a.png")],
+    )?;
+    assert_eq!(
+        cache
+            .list_screenshot_folder_images_for_root(root, root)?
+            .len(),
+        1
+    );
+    Ok(())
+}
+
+#[test]
+fn corruption_found_while_running_rebuilds_the_cache_and_retries() -> Result<()> {
+    let dir = TestDir::new("rebuild-at-runtime");
+    let cache = open_cache(&dir);
+    let root = "C:\\Shots";
+    store_entries(
+        &cache,
+        root,
+        &[library_entry(root, "C:\\Shots\\a.png", root, "a.png")],
+    )?;
+
+    let mut attempts = 0;
+    let rows = cache.with_conn(|conn| {
+        attempts += 1;
+        if attempts == 1 {
+            return Err(Error::Sqlite {
+                message: "database disk image is malformed".to_string(),
+                category: Some(crate::SqliteErrorCategory::Malformed),
+            });
+        }
+        conn.query_row("SELECT COUNT(*) FROM screenshot_files", [], |row| {
+            row.get::<_, i64>(0)
+        })
+        .map_err(Error::sqlite)
+    })?;
+
+    assert_eq!(attempts, 2);
+    assert_eq!(rows, 0);
+    Ok(())
+}
+
+#[test]
 fn folder_tree_for_empty_root_path_is_empty() -> Result<()> {
     let dir = TestDir::new("folder-tree-empty-root");
     let cache = open_cache(&dir);
@@ -460,6 +513,8 @@ fn list_screenshots_in_windows_counts_and_limits_each_window() -> Result<()> {
             },
         ],
         2,
+        false,
+        "",
     )?;
 
     assert_eq!(windows[0].total, 3);
@@ -473,6 +528,78 @@ fn list_screenshots_in_windows_counts_and_limits_each_window() -> Result<()> {
     );
     assert_eq!(windows[1].total, 0);
     assert!(windows[1].images.is_empty());
+    Ok(())
+}
+
+#[test]
+fn vrchat_only_windows_skip_saved_stickers() -> Result<()> {
+    let dir = TestDir::new("window-vrchat-only");
+    let cache = open_cache(&dir);
+    let root_str = path_string(&dir.path.join("Screenshots"));
+    let entries = [
+        (100, "VRChat_2026-01-01_10-00-00.000_1920x1080.png"),
+        (200, "Someone_2026-01-01_10-00-00.000_inv_1234.png"),
+    ]
+    .into_iter()
+    .map(|(captured_at_ms, name)| {
+        let mut entry = library_entry(&root_str, name, &root_str, name);
+        entry.captured_at_ms = captured_at_ms;
+        entry
+    })
+    .collect::<Vec<_>>();
+    store_entries(&cache, &root_str, &entries)?;
+    let window = [ScreenshotTimeWindow {
+        from_ms: 0,
+        to_ms: 1_000,
+    }];
+
+    let all = cache.list_screenshots_in_windows_for_root(&root_str, &window, 5, false, "")?;
+    let shots = cache.list_screenshots_in_windows_for_root(&root_str, &window, 5, true, "")?;
+
+    assert_eq!(all[0].total, 2);
+    assert_eq!(shots[0].total, 1);
+    assert_eq!(
+        shots[0].images[0].file_name,
+        "VRChat_2026-01-01_10-00-00.000_1920x1080.png"
+    );
+    Ok(())
+}
+
+#[test]
+fn windows_keep_the_owner_and_unknown_authors_but_not_other_accounts() -> Result<()> {
+    let dir = TestDir::new("window-author");
+    let cache = open_cache(&dir);
+    let root_str = path_string(&dir.path.join("Screenshots"));
+    let entries = [
+        ("VRChat_mine.png", Some(r#"{"author":{"id":"usr_me"}}"#)),
+        ("VRChat_alt.png", Some(r#"{"author":{"id":"usr_alt"}}"#)),
+        ("VRChat_plain.png", None),
+        ("VRChat_broken.png", Some("not json")),
+    ]
+    .into_iter()
+    .map(|(name, metadata_json)| {
+        let mut entry = library_entry(&root_str, name, &root_str, name);
+        entry.world_id = Some("wrld_a".into());
+        entry.metadata_json = metadata_json.map(str::to_string);
+        entry
+    })
+    .collect::<Vec<_>>();
+    store_entries(&cache, &root_str, &entries)?;
+    let window = ScreenshotTimeWindow {
+        from_ms: 0,
+        to_ms: 10_000,
+    };
+
+    let mine =
+        cache.list_screenshots_in_windows_for_root(&root_str, &[window], 10, true, "usr_me")?;
+    let top = cache.top_screenshot_world_for_root(&root_str, window, "usr_me")?;
+
+    assert_eq!(mine[0].total, 3);
+    assert!(mine[0]
+        .images
+        .iter()
+        .all(|image| image.file_name != "VRChat_alt.png"));
+    assert_eq!(top.map(|world| world.count), Some(3));
     Ok(())
 }
 

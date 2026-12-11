@@ -22,7 +22,7 @@ use super::value::{json_to_sql, sqlite_value_to_json};
 mod tests;
 mod upgrade;
 
-const READ_CONNECTION_COUNT: usize = 2;
+const READ_CONNECTION_COUNT: usize = 4;
 const CONNECTION_BUSY_TIMEOUT: Duration = Duration::from_secs(5);
 
 struct UpgradeSession {
@@ -517,11 +517,31 @@ impl MainDatabase {
             return self.execute_on_writer(sql, args);
         }
 
-        let index = self.next_reader.fetch_add(1, Ordering::Relaxed) % self.readers.len();
-        let conn = self.readers[index]
-            .lock()
-            .map_err(|e| Error::Database(e.to_string()))?;
+        let conn = self.acquire_reader(&|| false)?;
         execute_on_connection(&conn, sql, args)
+    }
+
+    fn acquire_reader(
+        &self,
+        should_interrupt: &dyn Fn() -> bool,
+    ) -> Result<MutexGuard<'_, Connection>, Error> {
+        let start = self.next_reader.fetch_add(1, Ordering::Relaxed) % self.readers.len();
+        loop {
+            for offset in 0..self.readers.len() {
+                let index = (start + offset) % self.readers.len();
+                match self.readers[index].try_lock() {
+                    Ok(conn) => return Ok(conn),
+                    Err(TryLockError::WouldBlock) => {}
+                    Err(TryLockError::Poisoned(error)) => {
+                        return Err(Error::Database(error.to_string()));
+                    }
+                }
+            }
+            if should_interrupt() {
+                return Err(interrupted_error());
+            }
+            std::thread::sleep(Duration::from_millis(2));
+        }
     }
 
     fn execute_read_interruptible<F>(
@@ -538,30 +558,8 @@ impl MainDatabase {
             return execute_on_connection_interruptible(&mut conn, sql, args, should_interrupt);
         }
 
-        let start = self.next_reader.fetch_add(1, Ordering::Relaxed) % self.readers.len();
-        loop {
-            for offset in 0..self.readers.len() {
-                let index = (start + offset) % self.readers.len();
-                match self.readers[index].try_lock() {
-                    Ok(mut conn) => {
-                        return execute_on_connection_interruptible(
-                            &mut conn,
-                            sql,
-                            args,
-                            should_interrupt,
-                        );
-                    }
-                    Err(TryLockError::WouldBlock) => {}
-                    Err(TryLockError::Poisoned(error)) => {
-                        return Err(Error::Database(error.to_string()));
-                    }
-                }
-            }
-            if should_interrupt() {
-                return Err(interrupted_error());
-            }
-            std::thread::sleep(Duration::from_millis(2));
-        }
+        let mut conn = self.acquire_reader(&should_interrupt)?;
+        execute_on_connection_interruptible(&mut conn, sql, args, should_interrupt)
     }
 
     fn execute_on_writer(

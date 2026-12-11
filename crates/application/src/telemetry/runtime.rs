@@ -186,8 +186,10 @@ impl TelemetryRuntime {
         if !self.usage_enabled() {
             return;
         }
+        let game_running = self.inner.session.snapshot().is_game_running;
         match self.inner.state.lock() {
             Ok(mut state) => {
+                state.acc.observe_game_running(game_running);
                 for event in events {
                     state.acc.record(event);
                 }
@@ -200,7 +202,11 @@ impl TelemetryRuntime {
         if !self.usage_enabled() {
             return;
         }
-        let detail = avatar_search_failure_detail(provider_url, status, &self.inner.app_version);
+        let Some(detail) =
+            avatar_search_failure_detail(provider_url, status, &self.inner.app_version)
+        else {
+            return;
+        };
         match self.inner.state.lock() {
             Ok(mut state) => state.acc.record_client_error(detail),
             Err(error) => tracing::debug!("failed to lock telemetry accumulator: {error}"),
@@ -766,9 +772,6 @@ impl TelemetryRuntime {
 
     fn config_snapshot(&self, scale: TelemetryDatabaseScale) -> TelemetryConfigSnapshot {
         TelemetryConfigSnapshot {
-            auto_accept_invite_requests: normalize_enum_value(
-                &self.config_string("autoAcceptInviteRequests", "Off"),
-            ),
             theme_mode: self.theme_category(),
             db_size_bucket: db_size_bucket(scale.db_bytes),
             feed_rows_bucket: row_bucket(scale.feed_rows),
@@ -997,28 +1000,6 @@ fn is_heartbeat_due(last: Option<Instant>, now: Instant, interval: Duration) -> 
 
 fn attempt_due(last_attempt: Option<Instant>, now: Instant) -> bool {
     last_attempt.is_none_or(|last| now.duration_since(last) >= SEND_RETRY_BACKOFF)
-}
-
-fn normalize_enum_value(value: &str) -> String {
-    let normalized = value
-        .trim()
-        .to_ascii_lowercase()
-        .chars()
-        .map(|ch| {
-            if ch.is_ascii_lowercase() || ch.is_ascii_digit() || ch == '_' || ch == '-' {
-                ch
-            } else {
-                '_'
-            }
-        })
-        .take(32)
-        .collect::<String>();
-    let normalized = normalized.trim_matches('_');
-    if normalized.is_empty() {
-        "unknown".into()
-    } else {
-        normalized.to_string()
-    }
 }
 
 fn theme_mode_category(value: &str, system_theme: &str) -> &'static str {

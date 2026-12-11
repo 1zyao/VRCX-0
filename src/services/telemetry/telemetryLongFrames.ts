@@ -1,13 +1,14 @@
+import { noteLongAnimationFrame } from '@/platform/tauri/mainThreadBlocking';
 import { useDialogStore } from '@/state/dialogStore';
 
 import { recordTelemetryEvent } from './telemetryEvent';
-import { currentTelemetryRoute } from './telemetryPageReach';
+import { navigatedTelemetryRoute } from './telemetryPageReach';
 
 const LONG_FRAME_MS = 200;
 const TELEMETRY_DIALOGS = new Set(['user', 'world', 'group', 'avatar']);
 
 export function recordLongFrames(durations: readonly number[]): void {
-    const route = currentTelemetryRoute();
+    const route = navigatedTelemetryRoute();
     if (!route || document.visibilityState !== 'visible') {
         return;
     }
@@ -34,6 +35,10 @@ export function installLongFrameTelemetry(): void {
         return;
     }
     new PerformanceObserver((list) => {
-        recordLongFrames(list.getEntries().map((entry) => entry.duration));
+        const entries = list.getEntries();
+        for (const entry of entries) {
+            noteLongAnimationFrame(entry.startTime, entry.duration);
+        }
+        recordLongFrames(entries.map((entry) => entry.duration));
     }).observe({ type: 'long-animation-frame' });
 }

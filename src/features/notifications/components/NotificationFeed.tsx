@@ -7,11 +7,7 @@ import {
 import { useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { AppTable } from '@/components/data-table/appTable';
-import {
-    DataTablePagination,
-    DataTableSurface
-} from '@/components/data-table/DataTableView';
+import { DataTableSurface } from '@/components/data-table/DataTableView';
 import { EmptyState, LoadingState } from '@/components/layout/PageScaffold';
 import { formatDateFilter } from '@/lib/dateTime';
 import { userFacingErrorMessage } from '@/lib/errorDisplay';
@@ -66,17 +62,17 @@ function groupByDay(rows: NotificationRecord[]): NotificationFeedDay[] {
     return days;
 }
 
+const NOTIFICATION_SHOW_MORE_THRESHOLD_PX = 600;
+
 export function NotificationFeed({
     rows,
-    table,
     detail,
     loadStatus,
     sourceRowsCount,
     hasActiveFilters,
-    rowsCount,
-    pagination,
-    pageSizes,
-    onPageSizeChange,
+    hasMoreRows,
+    loadingMore,
+    onShowMore,
     onClearFilters,
     currentUserId,
     canInviteFromCurrentLocation,
@@ -98,19 +94,18 @@ export function NotificationFeed({
     handlers: NotificationFeedHandlers;
     loadStatus: NotificationLoadStatus;
     hasActiveFilters: boolean;
+    hasMoreRows: boolean;
+    loadingMore: boolean;
+    onShowMore: () => void;
     onClearFilters: () => void;
-    onPageSizeChange: (value: string) => void;
-    pageSizes: number[];
-    pagination: { pageIndex: number; pageSize: number };
     rows: NotificationRecord[];
-    rowsCount: number;
     sourceRowsCount: number;
-    table: AppTable<NotificationRecord>;
 }) {
     const { t } = useTranslation();
     const stableHandlers = useStableCommands(handlers);
     const scrollRef = useRef<HTMLDivElement | null>(null);
     const scrolledAwayRef = useRef(false);
+    const showMoreRequestedAtRef = useRef(-1);
     const days = useMemo(() => groupByDay(rows), [rows]);
     const { expanded, toggle } = useExpandedNotificationGroups();
     const nowMs = useNowMs({ intervalMs: 60_000 });
@@ -168,10 +163,23 @@ export function NotificationFeed({
                     ref={scrollRef}
                     className="relative h-full min-h-0 min-w-0 overflow-auto px-2 pb-2"
                     onScroll={(event) => {
-                        const scrolledAway = event.currentTarget.scrollTop > 8;
+                        const element = event.currentTarget;
+                        const scrolledAway = element.scrollTop > 8;
                         if (scrolledAwayRef.current !== scrolledAway) {
                             scrolledAwayRef.current = scrolledAway;
                             onScrolledAwayChange?.(scrolledAway);
+                        }
+                        if (
+                            hasMoreRows &&
+                            !loadingMore &&
+                            showMoreRequestedAtRef.current !== rows.length &&
+                            element.scrollHeight -
+                                element.scrollTop -
+                                element.clientHeight <
+                                NOTIFICATION_SHOW_MORE_THRESHOLD_PX
+                        ) {
+                            showMoreRequestedAtRef.current = rows.length;
+                            onShowMore();
                         }
                     }}
                 >
@@ -288,25 +296,6 @@ export function NotificationFeed({
                     )}
                 </div>
             </DataTableSurface>
-
-            <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-                <div className="text-muted-foreground text-sm">
-                    {t('view.notification.label.notifications_in_view', {
-                        total: rowsCount
-                    })}
-                </div>
-                <DataTablePagination
-                    table={table}
-                    pageIndex={pagination.pageIndex}
-                    pageCount={table.getPageCount() || 1}
-                    pageSize={pagination.pageSize}
-                    pageSizes={pageSizes}
-                    pageSizeLabel={t('table.pagination.rows_per_page')}
-                    previousLabel={t('table.pagination.previous')}
-                    nextLabel={t('table.pagination.next')}
-                    onPageSizeChange={onPageSizeChange}
-                />
-            </div>
         </>
     );
 }

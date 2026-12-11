@@ -477,6 +477,13 @@ defineCard('social', 'interaction', 'view.settings.social.interaction.header', [
         descriptionKey:
             'view.settings.social.interaction.auto_decline_friend_requests_description',
         prefKey: 'autoDeclineFriendRequests'
+    },
+    {
+        key: 'auto-decline-group-invites',
+        labelKey: 'view.settings.social.interaction.auto_decline_group_invites',
+        descriptionKey:
+            'view.settings.social.interaction.auto_decline_group_invites_description',
+        prefKey: 'autoDeclineGroupInvites'
     }
 ]);
 
@@ -638,6 +645,12 @@ defineCard(
             labelKey:
                 'view.settings.notifications.notifications.desktop_notifications.notification_sound',
             prefKey: 'desktopNotificationSound'
+        },
+        {
+            key: 'queue-ready-sound',
+            labelKey:
+                'view.settings.notifications.notifications.desktop_notifications.queue_ready_sound_follows_notification_sound',
+            prefKey: 'queueReadySoundFollowsNotificationSound'
         },
         {
             key: 'friend-icons',
@@ -1179,6 +1192,13 @@ defineCard(
             prefKey: 'discordInstance'
         },
         {
+            key: 'show-player-count',
+            labelKey:
+                'view.settings.discord_presence.discord_presence.show_player_count',
+            dependsOn: 'instance',
+            prefKey: 'discordHidePlayerCount'
+        },
+        {
             key: 'show-platform',
             labelKey:
                 'view.settings.discord_presence.discord_presence.show_current_platform',
@@ -1214,6 +1234,24 @@ defineCard(
                 'view.settings.discord_presence.discord_presence.display_world_name_as_discord_status',
             dependsOn: 'enabled',
             prefKey: 'discordWorldNameAsDiscordStatus'
+        },
+        {
+            key: 'listening-mode',
+            labelKey:
+                'view.settings.discord_presence.discord_presence.listening_mode',
+            descriptionKey:
+                'view.settings.discord_presence.discord_presence.listening_mode_description',
+            dependsOn: 'enabled',
+            prefKey: 'discordListeningMode'
+        },
+        {
+            key: 'listening-text',
+            labelKey:
+                'view.settings.discord_presence.discord_presence.listening_text',
+            descriptionKey:
+                'view.settings.discord_presence.discord_presence.listening_text_description',
+            dependsOn: 'listening-mode',
+            prefKey: 'discordListeningText'
         }
     ]
 );
